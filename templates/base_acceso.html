@@ -11,7 +11,7 @@
 <div class="acceso">
   <div class="acceso-marca">
     <div class="logo">
-      <img src="{% static 'img/logo.svg' %}" alt="" width="96" height="96">
+      <img src="{% static 'img/logo-blanco.svg' %}" alt="" width="96" height="96">
       <strong class="marca-nombre">Full<span>Stock</span></strong>
     </div>
     <p>Inventario, pedidos y ventas{% if tienda_nombre %} de {{ tienda_nombre }}{% else %} del negocio{% endif %}</p>
@@ -24,6 +24,16 @@
         </ul>
       {% endif %}
       {% block contenido %}{% endblock %}
+      {% if user.is_authenticated %}
+        <div class="sesion-activa">
+          <span>Sesión iniciada como <strong>{{ user.nombre }}</strong></span>
+          <a href="{% url 'inicio' %}">Ir al inicio</a>
+          <form method="post" action="{% url 'usuarios:logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="enlace">Cerrar sesión</button>
+          </form>
+        </div>
+      {% endif %}
     </div>
   </div>
 </div>

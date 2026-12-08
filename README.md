@@ -8,10 +8,10 @@
 Sin cuadernos, sin hardware extra y pensado para quien nunca ha usado un programa de gestión.
 
 [![Pruebas](https://github.com/DogeAAPL/FullStock/actions/workflows/ci.yml/badge.svg)](https://github.com/DogeAAPL/FullStock/actions/workflows/ci.yml)
-![Python 3.13](https://img.shields.io/badge/Python-3.13-1F5BD8?logo=python&logoColor=white)
-![Django 6.1](https://img.shields.io/badge/Django-6.1-0B2A66?logo=django&logoColor=white)
-![HTMX 2](https://img.shields.io/badge/HTMX-2-5B8DEF)
-![SQLite y PostgreSQL](https://img.shields.io/badge/Base_de_datos-SQLite_%7C_PostgreSQL-F2A900)
+![Python 3.13](https://img.shields.io/badge/Python-3.13-D62828?logo=python&logoColor=white)
+![Django 6.1](https://img.shields.io/badge/Django-6.1-8F1D1D?logo=django&logoColor=white)
+![HTMX 2](https://img.shields.io/badge/HTMX-2-F07167)
+![SQLite y PostgreSQL](https://img.shields.io/badge/Base_de_datos-SQLite_%7C_PostgreSQL-1F2125)
 
 **[Ver la demostración en línea →](https://fullstock-hi71.onrender.com)**
 
@@ -59,7 +59,7 @@ FullStock reemplaza los cuadernos con una página web sencilla que corre en el c
 | 📊 | **Estadísticas** | Ventas por día, productos que más venden y ventas por persona en 7, 30 o 90 días. |
 | 👥 | **Usuarios y permisos** | Cada persona entra con su PIN. El dueño activa o desactiva cada función por colaborador y todo queda registrado a nombre de quien lo hizo. |
 | ⚙️ | **Configuración** | Inactividad, bloqueo por intentos fallidos, ventas sin existencia, límite de deuda y respaldos. |
-| 🌙 | **Modo oscuro** | Cada usuario elige claro, oscuro o igual que el computador. |
+| 🌙 | **Modo oscuro** | Cada usuario elige claro, oscuro o igual que el computador. Funciona en pantallas pequeñas: el menú se reduce a íconos. |
 
 ## Capturas
 
@@ -164,17 +164,18 @@ Abre http://127.0.0.1:8000. Sin datos de ejemplo, la primera vez pide crear el u
 ## Pruebas y calidad
 
 ```bash
-uv run pytest                              # 208 pruebas
+uv run pytest                              # 217 pruebas
 uv run ruff check . && uv run ruff format --check .
 uv run python manage.py verificar_saldos   # existencias contra movimientos
 ```
 
-La [integración continua](.github/workflows/ci.yml) corre todas las pruebas en **Windows**, **Linux** y **PostgreSQL** en cada cambio. Las pruebas cubren:
+La [integración continua](.github/workflows/ci.yml) corre todas las pruebas en **Windows**, **Linux**, **PostgreSQL** y un **navegador Chromium real** en cada cambio. Las pruebas cubren:
 
 - Cada regla del negocio: ventas, anulaciones, pedidos, abonos, cierre, permisos, bloqueo por PIN y carga desde Excel.
 - Una prueba de invariantes que hace 60 operaciones al azar y verifica que inventario y deudas sigan cuadrando.
 - La matriz de permisos de todas las pantallas.
 - Que las pantallas principales no hagan consultas de más a la base de datos.
+- Que «Cerrar sesión» esté en todas las pantallas y se pueda pulsar en cualquier tamaño de pantalla.
 
 ## Despliegue
 

@@ -1,0 +1,9 @@
+{% extends user.is_authenticated|yesno:"base.html,base_acceso.html" %}
+{% block titulo %}No encontrada{% endblock %}
+{% block contenido %}
+<div class="{% if user.is_authenticated %}tarjeta{% endif %}" style="max-width: 560px">
+  <h1>Esta página no existe</h1>
+  <p class="subtitulo">Puede que el enlace esté mal escrito o que la página se haya movido.</p>
+  <a class="boton secundario" href="{% url 'inicio' %}">Volver al inicio</a>
+</div>
+{% endblock %}
