@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% load formato %}
+{% block titulo %}{{ proveedor.nombre }}{% endblock %}
+{% block contenido %}
+<div class="encabezado">
+  <h1>{{ proveedor.nombre }}</h1>
+  <a class="boton secundario" href="{% url 'pedidos:proveedores' %}">← Volver a proveedores</a>
+</div>
+<div class="rejilla-2" style="grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr)">
+  <section class="tarjeta">
+    <h2>Datos del proveedor</h2>
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% include "_errores_form.html" %}
+      {% include "_campo.html" with campo=form.nombre %}
+      {% include "_campo.html" with campo=form.telefono %}
+      {% include "_campo.html" with campo=form.correo %}
+      <div class="fila-campos">
+        {% include "_campo.html" with campo=form.frecuencia_dias %}
+        {% include "_campo.html" with campo=form.proxima_visita %}
+      </div>
+      <p class="ayuda" style="margin-top: -4px">Al recibir un pedido de este proveedor, la próxima visita se mueve sola según cada cuántos días viene.</p>
+      <button type="submit" class="boton">Guardar cambios</button>
+    </form>
+  </section>
+
+  <div class="columna">
+    <section class="tarjeta">
+      <div class="encabezado" style="margin-bottom: 12px">
+        <h2 style="margin: 0">Pedido por correo</h2>
+        {% if puede_enviar and vista_previa %}
+          <form method="post" action="{% url 'pedidos:enviar_pedido' proveedor.pk %}">
+            {% csrf_token %}
+            <input type="hidden" name="volver" value="{{ request.get_full_path }}">
+            <button type="submit" class="boton chico">Enviar pedido ahora</button>
+          </form>
+        {% endif %}
+      </div>
+      {% if not proveedor.correo %}
+        <p class="ayuda" style="margin: 0">Agrega un correo para enviarle el pedido.</p>
+      {% elif not pendientes %}
+        <p class="ayuda" style="margin: 0">No tiene pedidos pendientes. Cuando registres uno, aquí verás el correo que le llegará.</p>
+      {% else %}
+        <p class="ayuda" style="margin-top: 0">
+          {% if proveedor.proxima_visita %}Se enviará solo {% if dias_aviso == 0 %}el mismo día de la visita{% else %}{{ dias_aviso }} día{{ dias_aviso|pluralize }} antes de la visita{% endif %} ({{ proveedor.proxima_visita|date:"d/m" }}), al primer inicio de sesión de ese día.
+          {% else %}Programa la próxima visita para que se envíe solo; mientras tanto puedes enviarlo ahora.{% endif %}
+        </p>
+        <div class="correo-previo">
+          <div><span>Para:</span> {{ proveedor.correo }}</div>
+          <div><span>Asunto:</span> {{ vista_previa.asunto }}</div>
+          <pre>{{ vista_previa.cuerpo }}</pre>
+        </div>
+      {% endif %}
+      {% if not correo_configurado %}
+        <div class="aviso" style="margin: 14px 0 0"><div><strong>El correo todavía no está configurado</strong>Los pedidos quedan en cola y salen apenas se configure el servicio de correo.</div></div>
+      {% endif %}
+    </section>
+
+    <section class="tarjeta">
+      <h2>Últimos envíos</h2>
+      <table class="tabla">
+        <thead><tr><th>Fecha</th><th>Para la visita</th><th class="num">Pedidos</th><th>Estado</th></tr></thead>
+        <tbody>
+          {% for e in envios %}
+            <tr>
+              <td>{{ e.creado_en|dia_mes }} {{ e.creado_en|hora }}<div class="ayuda" style="margin: 2px 0 0">{% if e.automatico %}Automático{% else %}{{ e.creado_por.nombre }}{% endif %}</div></td>
+              <td>{{ e.fecha_visita|date:"d/m"|default:"—" }}</td>
+              <td class="num">{{ e.cantidad_pedidos }}</td>
+              <td>
+                {% if e.estado == "enviado" %}<span class="etiqueta-estado verde">Enviado</span>
+                {% elif e.estado == "pendiente" %}<span class="etiqueta-estado amarilla" title="{{ e.ultimo_error }}">En cola</span>
+                {% else %}<span class="etiqueta-estado peligro" title="{{ e.ultimo_error }}">No se envió</span>{% endif %}
+              </td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="4" class="vacio">Todavía no se le ha enviado ningún pedido.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </section>
+  </div>
+</div>
+{% endblock %}

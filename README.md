@@ -53,12 +53,12 @@ FullStock reemplaza los cuadernos con una página web sencilla que corre en el c
 | 🛒 | **Vender** | Registro rápido con búsqueda y atajos a los productos más vendidos. Acepta kilos y libras con coma decimal y ventas fiadas. Las ventas se anulan o corrigen sin perder el historial. |
 | 📦 | **Inventario** | Existencias según lo registrado, correcciones con motivo (conteo, daño, pérdida), aviso de productos duplicados y carga masiva desde Excel o CSV. |
 | 🚚 | **Pedidos** | Avisa si alguien ya pidió el producto. Al recibir suma al inventario y calcula el gasto; si llega menos, registra el faltante. Un pedido se recibe una sola vez. |
-| 🏪 | **Proveedores** | Directorio con los pedidos pendientes de cada uno. |
+| 🏪 | **Proveedores** | Directorio con los pedidos pendientes de cada uno, cada cuántos días viene y su próxima visita. Antes de cada visita le llega por correo la lista de lo que hay que traer; también se puede enviar al momento. |
 | 💵 | **Fiados** | Lista de cobros ordenada por deuda, historial por cliente, abonos y límite de deuda configurable. |
 | 🧮 | **Cierre del día** | Contado, fiado, abonos, gastos y pérdidas. Compara el efectivo esperado con el contado en caja. |
 | 📊 | **Estadísticas** | Ventas por día, productos que más venden y ventas por persona en 7, 30 o 90 días. |
 | 👥 | **Usuarios y permisos** | Cada persona entra con su PIN. El dueño activa o desactiva cada función por colaborador y todo queda registrado a nombre de quien lo hizo. |
-| ⚙️ | **Configuración** | Inactividad, bloqueo por intentos fallidos, ventas sin existencia, límite de deuda y respaldos. |
+| ⚙️ | **Configuración** | Inactividad, bloqueo por intentos fallidos, ventas sin existencia, límite de deuda, respaldos y con cuántos días de anticipación se envía el pedido a los proveedores. |
 | 🌙 | **Modo oscuro** | Cada usuario elige claro, oscuro o igual que el computador. Funciona en pantallas pequeñas: el menú se reduce a íconos. |
 
 ## Capturas
@@ -160,11 +160,26 @@ Abre http://127.0.0.1:8000. Sin datos de ejemplo, la primera vez pide crear el u
 | `FULLSTOCK_TIENDA_NOMBRE` | Nombre del negocio, bajo el logo | vacío |
 | `FULLSTOCK_SECRET_KEY` | Clave secreta; si falta, se genera una por instalación | generada |
 | `FULLSTOCK_ALLOWED_HOSTS` | Hosts permitidos, separados por coma | `127.0.0.1,localhost` |
+| `FULLSTOCK_CORREO_PROVEEDOR` | Servicio de correo: `brevo` o `resend` | — |
+| `FULLSTOCK_CORREO_API_KEY` | Clave de API de ese servicio | — |
+| `FULLSTOCK_CORREO_REMITENTE` | Remitente, p. ej. `Tienda <pedidos@midominio.com>` | — |
+
+### Correo a proveedores
+
+El correo sale por la API HTTPS del servicio (Brevo o Resend), no por SMTP, así que funciona también en planes de hosting que bloquean SMTP. Sin estas variables la app funciona igual: los pedidos quedan **en cola** y salen cuando se configure el servicio.
+
+Los envíos automáticos se revisan al iniciar sesión (como mucho una vez por hora). En el computador de la tienda también se puede programar en el Programador de tareas de Windows:
+
+```bash
+uv run python manage.py enviar_correos
+```
+
+Cada proveedor recibe un solo correo automático por visita, y uno que falla se reintenta hasta 5 veces.
 
 ## Pruebas y calidad
 
 ```bash
-uv run pytest                              # 217 pruebas
+uv run pytest                              # 238 pruebas
 uv run ruff check . && uv run ruff format --check .
 uv run python manage.py verificar_saldos   # existencias contra movimientos
 ```
@@ -175,6 +190,7 @@ La [integración continua](.github/workflows/ci.yml) corre todas las pruebas en 
 - Una prueba de invariantes que hace 60 operaciones al azar y verifica que inventario y deudas sigan cuadrando.
 - La matriz de permisos de todas las pantallas.
 - Que las pantallas principales no hagan consultas de más a la base de datos.
+- El correo a proveedores: cola, reintentos, un solo envío por visita y que una falla de red no impida entrar.
 - Que «Cerrar sesión» esté en todas las pantallas y se pueda pulsar en cualquier tamaño de pantalla.
 
 ## Despliegue

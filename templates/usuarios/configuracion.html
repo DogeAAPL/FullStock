@@ -21,6 +21,15 @@
       {% include "_campo.html" with campo=form.horas_respaldo %}
       {% include "_campo.html" with campo=form.carpeta_usb %}
     </section>
+    <section class="tarjeta">
+      <h2>Pedidos por correo a proveedores</h2>
+      {% include "_campo.html" with campo=form.dias_aviso_proveedor %}
+      <p class="ayuda">
+        {% if correo.configurado %}Servicio de correo: <strong>{{ correo.proveedor|capfirst }}</strong>, enviando desde {{ correo.remitente }}.
+        {% else %}El servicio de correo no está configurado: los pedidos quedan en cola hasta configurarlo.{% endif %}
+        {% if correo.en_cola %}<br>{{ correo.en_cola }} correo{{ correo.en_cola|pluralize }} en cola.{% endif %}
+      </p>
+    </section>
   </div>
   <div style="margin-top: 20px"><button type="submit" class="boton">Guardar configuración</button></div>
 </form>

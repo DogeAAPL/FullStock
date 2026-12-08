@@ -66,6 +66,7 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "anymail",
     "apps.nucleo",
     "apps.usuarios",
     "apps.catalogo",
@@ -184,3 +185,21 @@ LOGGING = {
     },
     "root": {"handlers": ["archivo", "consola"], "level": "INFO"},
 }
+
+# --- Correo -----------------------------------------------------------------
+# Se envía por la API HTTPS del servicio (Render gratis bloquea SMTP).
+# FULLSTOCK_CORREO_PROVEEDOR: "brevo" o "resend"; FULLSTOCK_CORREO_API_KEY: su clave.
+# Sin configurar, los correos quedan en cola y se envían cuando se configure.
+CORREO_PROVEEDOR = _env("CORREO_PROVEEDOR").strip().lower()
+_CORREO_API_KEY = _env("CORREO_API_KEY")
+_BACKENDS_CORREO = {
+    "brevo": ("anymail.backends.brevo.EmailBackend", "BREVO_API_KEY"),
+    "resend": ("anymail.backends.resend.EmailBackend", "RESEND_API_KEY"),
+}
+CORREO_CONFIGURADO = CORREO_PROVEEDOR in _BACKENDS_CORREO and bool(_CORREO_API_KEY)
+if CORREO_CONFIGURADO:
+    EMAIL_BACKEND, _clave_anymail = _BACKENDS_CORREO[CORREO_PROVEEDOR]
+    ANYMAIL = {_clave_anymail: _CORREO_API_KEY, "REQUESTS_TIMEOUT": 10}
+else:
+    EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+DEFAULT_FROM_EMAIL = _env("CORREO_REMITENTE", "FullStock <pedidos@example.com>")

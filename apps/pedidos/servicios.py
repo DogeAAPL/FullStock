@@ -1,9 +1,9 @@
 """Pedidos a proveedores: crear, recibir (suma al inventario) y cancelar."""
 
-from datetime import date
+from datetime import date, timedelta
 
 from django.db import transaction
-from django.db.models import Count, Q, QuerySet
+from django.db.models import Count, F, OuterRef, Q, QuerySet, Subquery
 from django.utils import timezone
 
 from apps.catalogo.models import Producto
@@ -15,15 +15,19 @@ from apps.nucleo.errores import ReglaNegocio
 from apps.nucleo.fechas import hoy
 from apps.nucleo.texto import normalizar
 
-from .models import EstadoPedido, Pedido, Proveedor
+from .models import EnvioResumen, EstadoPedido, Pedido, Proveedor
 
 # --- Proveedores ------------------------------------------------------------
 
 
 def proveedores_con_pendientes() -> QuerySet[Proveedor]:
+    """Proveedores con sus pedidos pendientes y su último correo; los que vienen antes, primero."""
+    ultimo = EnvioResumen.objects.filter(proveedor=OuterRef("pk")).order_by("-creado_en", "-id")
     return Proveedor.objects.annotate(
-        pendientes=Count("pedidos", filter=Q(pedidos__estado=EstadoPedido.PENDIENTE))
-    ).order_by("nombre")
+        pendientes=Count("pedidos", filter=Q(pedidos__estado=EstadoPedido.PENDIENTE)),
+        ultimo_envio_estado=Subquery(ultimo.values("estado")[:1]),
+        ultimo_envio_fecha=Subquery(ultimo.values("creado_en")[:1]),
+    ).order_by(F("proxima_visita").asc(nulls_last=True), "nombre")
 
 
 def proveedores_con_mismo_nombre(nombre: str) -> list[Proveedor]:
@@ -33,14 +37,62 @@ def proveedores_con_mismo_nombre(nombre: str) -> list[Proveedor]:
     return list(Proveedor.objects.filter(nombre_normalizado=buscado))
 
 
-def crear_proveedor(por, nombre: str, telefono: str = "") -> Proveedor:
-    if not por.tiene_permiso("proveedores"):
-        raise ReglaNegocio("No tienes permiso para registrar proveedores.")
+def _datos_proveedor(
+    nombre: str,
+    telefono: str,
+    correo: str,
+    frecuencia_dias: int | None,
+    proxima_visita: date | None,
+) -> dict:
     nombre = " ".join((nombre or "").split())
     if not nombre:
         raise ReglaNegocio("Escribe el nombre del proveedor.")
-    proveedor = Proveedor.objects.create(nombre=nombre, telefono=(telefono or "").strip())
-    nucleo.registrar(por, "pedidos.crear_proveedor", proveedor=proveedor.pk, nombre=nombre)
+    if frecuencia_dias is not None and not 1 <= frecuencia_dias <= 90:
+        raise ReglaNegocio("Cada cuántos días viene: entre 1 y 90.")
+    if frecuencia_dias and proxima_visita is None:
+        proxima_visita = hoy() + timedelta(days=frecuencia_dias)
+    return {
+        "nombre": nombre,
+        "telefono": (telefono or "").strip(),
+        "correo": (correo or "").strip().lower(),
+        "frecuencia_dias": frecuencia_dias or None,
+        "proxima_visita": proxima_visita,
+    }
+
+
+def crear_proveedor(
+    por,
+    nombre: str,
+    telefono: str = "",
+    correo: str = "",
+    frecuencia_dias: int | None = None,
+    proxima_visita: date | None = None,
+) -> Proveedor:
+    if not por.tiene_permiso("proveedores"):
+        raise ReglaNegocio("No tienes permiso para registrar proveedores.")
+    datos = _datos_proveedor(nombre, telefono, correo, frecuencia_dias, proxima_visita)
+    proveedor = Proveedor.objects.create(**datos)
+    nucleo.registrar(por, "pedidos.crear_proveedor", proveedor=proveedor.pk, nombre=datos["nombre"])
+    return proveedor
+
+
+def actualizar_proveedor(
+    por,
+    proveedor: Proveedor,
+    *,
+    nombre: str,
+    telefono: str = "",
+    correo: str = "",
+    frecuencia_dias: int | None = None,
+    proxima_visita: date | None = None,
+) -> Proveedor:
+    if not por.tiene_permiso("proveedores"):
+        raise ReglaNegocio("No tienes permiso para editar proveedores.")
+    datos = _datos_proveedor(nombre, telefono, correo, frecuencia_dias, proxima_visita)
+    for campo, valor in datos.items():
+        setattr(proveedor, campo, valor)
+    proveedor.save()
+    nucleo.registrar(por, "pedidos.editar_proveedor", proveedor=proveedor.pk)
     return proveedor
 
 
@@ -136,6 +188,14 @@ def recibir_pedido(
     )
     if not actualizados:
         raise ReglaNegocio("Este pedido ya fue recibido o cancelado.")
+    # El proveedor ya vino: su próxima visita es dentro de su frecuencia.
+    frecuencia = Proveedor.objects.values_list("frecuencia_dias", flat=True).get(
+        pk=pedido.proveedor_id
+    )
+    if frecuencia:
+        Proveedor.objects.filter(pk=pedido.proveedor_id).update(
+            proxima_visita=fecha_llegada + timedelta(days=frecuencia)
+        )
     inventario.registrar_movimiento(
         producto_id=pedido.producto_id,
         tipo=TipoMovimiento.RECEPCION,

@@ -11,6 +11,7 @@ LIMITES = {
     "intentos_pin": (3, 10),
     "minutos_bloqueo": (5, 60),
     "horas_respaldo": (1, 24),
+    "dias_aviso_proveedor": (0, 7),
 }
 
 
@@ -62,6 +63,12 @@ class Configuracion(models.Model):
         validators=_rango("horas_respaldo"),
     )
     carpeta_usb = models.CharField("Carpeta de respaldo en USB", max_length=260, blank=True)
+    dias_aviso_proveedor = models.PositiveSmallIntegerField(
+        "Días antes de la visita para enviar el pedido al proveedor",
+        default=1,
+        validators=_rango("dias_aviso_proveedor"),
+        help_text="0 = el mismo día de la visita.",
+    )
 
     class Meta:
         verbose_name = "configuración"

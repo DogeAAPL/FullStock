@@ -37,3 +37,10 @@ services:
         value: "1"
       - key: FULLSTOCK_DATA_DIR
         value: /tmp/fullstock
+      # Correo a proveedores (opcional). Se llenan a mano en el panel de Render.
+      - key: FULLSTOCK_CORREO_PROVEEDOR
+        sync: false
+      - key: FULLSTOCK_CORREO_API_KEY
+        sync: false
+      - key: FULLSTOCK_CORREO_REMITENTE
+        sync: false

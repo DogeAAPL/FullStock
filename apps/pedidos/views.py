@@ -1,10 +1,12 @@
 import contextlib
 
+from django.conf import settings
 from django.contrib import messages
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
-from django.views.decorators.http import require_GET
+from django.utils.http import url_has_allowed_host_and_scheme
+from django.views.decorators.http import require_GET, require_POST
 
 from apps.catalogo import servicios as catalogo
 from apps.catalogo.models import Producto
@@ -16,7 +18,7 @@ from apps.nucleo.fechas import hoy
 from apps.nucleo.numeros import formatear_decimal, leer_numero
 from apps.nucleo.texto import normalizar
 
-from . import servicios
+from . import correo, servicios
 from .forms import PedidoForm, ProveedorForm, RecibirForm
 from .models import EstadoPedido, Pedido, Proveedor
 
@@ -218,7 +220,83 @@ def proveedores(request):
     lista = servicios.proveedores_con_pendientes()
     if texto.strip():
         lista = lista.filter(nombre_normalizado__contains=normalizar(texto))
-    contexto = {"form": form, "proveedores": lista, "q": texto, "repetidos": repetidos}
+    contexto = {
+        "form": form,
+        "proveedores": lista,
+        "q": texto,
+        "repetidos": repetidos,
+        "hoy": hoy(),
+        "puede_enviar": request.user.tiene_permiso("pedidos"),
+    }
     if request.headers.get("HX-Request") and request.method == "GET":
         return render(request, "pedidos/_tabla_proveedores.html", contexto)
     return render(request, "pedidos/proveedores.html", contexto)
+
+
+@requiere_permiso("proveedores")
+def editar_proveedor(request, pk: int):
+    proveedor = get_object_or_404(Proveedor, pk=pk)
+    inicial = {
+        "nombre": proveedor.nombre,
+        "telefono": proveedor.telefono,
+        "correo": proveedor.correo,
+        "frecuencia_dias": proveedor.frecuencia_dias,
+        "proxima_visita": proveedor.proxima_visita,
+    }
+    form = ProveedorForm(request.POST or None, initial=inicial)
+    if request.method == "POST" and form.is_valid():
+        try:
+            servicios.actualizar_proveedor(request.user, proveedor, **form.cleaned_data)
+        except ReglaNegocio as error:
+            form.add_error(None, str(error))
+        else:
+            messages.success(request, f"Datos de «{proveedor.nombre}» guardados.")
+            return redirect("pedidos:proveedores")
+    pendientes = list(correo.pendientes_de(proveedor))
+    vista_previa = None
+    if pendientes and proveedor.correo:
+        asunto, cuerpo, _ = correo.armar_resumen(
+            proveedor, firma=request.user.nombre, fecha_visita=proveedor.proxima_visita
+        )
+        vista_previa = {"asunto": asunto, "cuerpo": cuerpo}
+    return render(
+        request,
+        "pedidos/editar_proveedor.html",
+        {
+            "form": form,
+            "proveedor": proveedor,
+            "pendientes": pendientes,
+            "envios": proveedor.envios.select_related("creado_por")[:10],
+            "vista_previa": vista_previa,
+            "correo_configurado": settings.CORREO_CONFIGURADO,
+            "dias_aviso": request.configuracion.dias_aviso_proveedor,
+            "puede_enviar": request.user.tiene_permiso("pedidos"),
+        },
+    )
+
+
+@requiere_permiso("pedidos")
+@require_POST
+def enviar_pedido(request, pk: int):
+    """Botón «Enviar pedido ahora»: encola el resumen e intenta mandarlo ya."""
+    proveedor = get_object_or_404(Proveedor, pk=pk)
+    try:
+        envio = correo.encolar(request.user, proveedor, fecha_visita=proveedor.proxima_visita)
+    except ReglaNegocio as error:
+        messages.error(request, str(error))
+    else:
+        if correo.enviar(envio):
+            messages.success(
+                request, f"Pedido enviado a {proveedor.nombre} ({envio.destinatario})."
+            )
+        else:
+            messages.info(
+                request,
+                "El pedido quedó en cola y se enviará automáticamente"
+                + ("" if settings.CORREO_CONFIGURADO else " cuando se configure el correo")
+                + ".",
+            )
+    destino = request.POST.get("volver", "")
+    if not url_has_allowed_host_and_scheme(destino, allowed_hosts={request.get_host()}):
+        destino = "pedidos:proveedores"
+    return redirect(destino)

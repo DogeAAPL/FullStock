@@ -1,10 +1,41 @@
+{% load formato %}
 <table class="tabla">
-  <thead><tr><th>Nombre</th><th>Teléfono</th><th class="num">Pedidos pendientes</th></tr></thead>
+  <thead><tr><th>Proveedor</th><th>Visita</th><th class="num">Pendientes</th><th>Correo</th><th></th></tr></thead>
   <tbody>
     {% for p in proveedores %}
-      <tr><td>{{ p.nombre }}</td><td>{{ p.telefono|default:"—" }}</td><td class="num">{{ p.pendientes }}</td></tr>
+      <tr>
+        <td>
+          <a href="{% url 'pedidos:editar_proveedor' p.pk %}"><strong>{{ p.nombre }}</strong></a>
+          <div class="ayuda" style="margin: 2px 0 0">{{ p.telefono|default:"Sin teléfono" }}</div>
+        </td>
+        <td style="white-space: nowrap">
+          {% if p.proxima_visita %}
+            {% if p.proxima_visita == hoy %}<span class="etiqueta-estado amarilla">Viene hoy</span>
+            {% elif p.proxima_visita < hoy %}<span class="etiqueta-estado peligro">Atrasado · {{ p.proxima_visita|date:"d/m" }}</span>
+            {% else %}{{ p.proxima_visita|date:"D d/m"|capfirst }}{% endif %}
+            {% if p.frecuencia_dias %}<div class="ayuda" style="margin: 2px 0 0">cada {{ p.frecuencia_dias }} día{{ p.frecuencia_dias|pluralize }}</div>{% endif %}
+          {% else %}<span class="ayuda" style="margin: 0">Sin programar</span>{% endif %}
+        </td>
+        <td class="num">{{ p.pendientes }}</td>
+        <td title="{{ p.correo }}" style="white-space: nowrap">
+          {% if not p.correo %}<span class="ayuda" style="margin: 0">Sin correo</span>
+          {% elif p.ultimo_envio_estado == "enviado" %}<span class="etiqueta-estado verde">Enviado {{ p.ultimo_envio_fecha|dia_mes }}</span>
+          {% elif p.ultimo_envio_estado == "pendiente" %}<span class="etiqueta-estado amarilla">En cola</span>
+          {% elif p.ultimo_envio_estado == "fallido" %}<span class="etiqueta-estado peligro">No se envió</span>
+          {% else %}<span class="ayuda" style="margin: 0" title="{{ p.correo }}">Con correo</span>{% endif %}
+        </td>
+        <td class="num" style="white-space: nowrap">
+          {% if puede_enviar and p.correo and p.pendientes %}
+            <form method="post" action="{% url 'pedidos:enviar_pedido' p.pk %}" style="display: inline">
+              {% csrf_token %}
+              <input type="hidden" name="volver" value="{% url 'pedidos:proveedores' %}">
+              <button type="submit" class="boton chico secundario">Enviar pedido</button>
+            </form>
+          {% endif %}
+        </td>
+      </tr>
     {% empty %}
-      <tr><td colspan="3" class="vacio">{% if q %}No hay proveedores con «{{ q }}».{% else %}Todavía no hay proveedores.{% endif %}</td></tr>
+      <tr><td colspan="5" class="vacio">{% if q %}No hay proveedores con «{{ q }}».{% else %}Todavía no hay proveedores.{% endif %}</td></tr>
     {% endfor %}
   </tbody>
 </table>

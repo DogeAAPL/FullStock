@@ -71,11 +71,28 @@ class Command(BaseCommand):
             ("proveedores y pedidos", self._pedidos),
             ("historial de ventas", self._historial),
             ("abonos y cierre de ayer", self._fiados_y_cierre),
+            ("visitas de proveedores", self._visitas),
         ]
         for nombre, parte in partes:
             if parte():
                 self.stdout.write(f"Cargado: {nombre}.")
         self.stdout.write(self.style.SUCCESS("Datos de demostración listos."))
+
+    def _visitas(self) -> bool:
+        """Cada cuántos días viene cada proveedor. Sin correo: en la demo nadie
+        debe recibir correos; quien la pruebe puede poner el suyo."""
+        hecho = False
+        for nombre, cada, en in (
+            ("Distribuidora La Cosecha", 3, 1),
+            ("Bebidas Pacífico", 7, 4),
+            ("Enlatados del Valle", 15, 6),
+        ):
+            hecho |= bool(
+                Proveedor.objects.filter(nombre=nombre, frecuencia_dias__isnull=True).update(
+                    frecuencia_dias=cada, proxima_visita=hoy() + timedelta(days=en)
+                )
+            )
+        return hecho
 
     def _actores(self):
         u = {x.usuario: x for x in Usuario.objects.all()}

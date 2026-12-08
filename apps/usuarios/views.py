@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import login, logout
 from django.shortcuts import get_object_or_404, redirect, render
@@ -9,6 +10,8 @@ from apps.nucleo.errores import ReglaNegocio
 from apps.nucleo.models import Configuracion
 from apps.nucleo.permisos import CATALOGO, POR_DEFECTO
 from apps.nucleo.servicios import actualizar_configuracion
+from apps.pedidos import correo as correo_proveedores
+from apps.pedidos.models import EnvioResumen, EstadoEnvio
 
 from . import servicios
 from .forms import (
@@ -61,6 +64,8 @@ def login_view(request):
             form.add_error(None, str(error))
         else:
             login(request, usuario, backend="django.contrib.auth.backends.ModelBackend")
+            # Envía los pedidos a proveedores que vienen pronto (máx. una vez por hora).
+            correo_proveedores.revisar()
             destino = request.GET.get("next", "")
             if not url_has_allowed_host_and_scheme(destino, allowed_hosts={request.get_host()}):
                 destino = "inicio"
@@ -163,7 +168,17 @@ def configuracion(request):
         else:
             messages.success(request, "Configuración guardada.")
             return redirect("usuarios:configuracion")
-    return render(request, "usuarios/configuracion.html", {"form": form, "temas": Tema.choices})
+    correo = {
+        "configurado": settings.CORREO_CONFIGURADO,
+        "proveedor": settings.CORREO_PROVEEDOR,
+        "remitente": settings.DEFAULT_FROM_EMAIL,
+        "en_cola": EnvioResumen.objects.filter(estado=EstadoEnvio.PENDIENTE).count(),
+    }
+    return render(
+        request,
+        "usuarios/configuracion.html",
+        {"form": form, "temas": Tema.choices, "correo": correo},
+    )
 
 
 @require_POST

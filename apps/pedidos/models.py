@@ -10,11 +10,25 @@ class Proveedor(models.Model):
     nombre = models.CharField(max_length=120)
     nombre_normalizado = models.CharField(max_length=120, db_index=True, editable=False)
     telefono = models.CharField(max_length=30, blank=True)
+    correo = models.EmailField("correo", blank=True)
+    # Cada cuántos días pasa el proveedor por la tienda (p. ej. Pepsi cada 7).
+    frecuencia_dias = models.PositiveSmallIntegerField(
+        "cada cuántos días viene", null=True, blank=True
+    )
+    # Se recalcula sola al recibir un pedido: fecha de llegada + frecuencia.
+    proxima_visita = models.DateField("próxima visita", null=True, blank=True)
     creado_en = models.DateTimeField(auto_now_add=True)
 
     class Meta:
         ordering = ["nombre"]
         verbose_name_plural = "proveedores"
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(frecuencia_dias__isnull=True)
+                | Q(frecuencia_dias__gte=1, frecuencia_dias__lte=90),
+                name="proveedor_frecuencia_rango",
+            ),
+        ]
 
     def __str__(self) -> str:
         return self.nombre
@@ -98,3 +112,50 @@ class Pedido(models.Model):
         if self.cantidad_recibida is None:
             return 0
         return max(self.cantidad - self.cantidad_recibida, 0)
+
+
+class EstadoEnvio(models.TextChoices):
+    PENDIENTE = "pendiente", "En cola"
+    ENVIADO = "enviado", "Enviado"
+    FALLIDO = "fallido", "No se pudo enviar"
+
+
+class EnvioResumen(models.Model):
+    """Correo con los pedidos pendientes para un proveedor.
+
+    Funciona como cola: se crea pendiente y se envía cuando hay internet y un
+    servicio de correo configurado. Guarda el texto tal como se envió. Un envío
+    automático se hace una sola vez por visita.
+    """
+
+    proveedor = models.ForeignKey(Proveedor, on_delete=models.PROTECT, related_name="envios")
+    destinatario = models.EmailField()
+    asunto = models.CharField(max_length=200)
+    cuerpo = models.TextField()
+    cantidad_pedidos = models.PositiveSmallIntegerField()
+    fecha_visita = models.DateField(null=True, blank=True)
+    automatico = models.BooleanField(default=False)
+    estado = models.CharField(
+        max_length=10, choices=EstadoEnvio.choices, default=EstadoEnvio.PENDIENTE
+    )
+    intentos = models.PositiveSmallIntegerField(default=0)
+    ultimo_error = models.CharField(max_length=300, blank=True)
+    creado_por = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.PROTECT
+    )
+    creado_en = models.DateTimeField(auto_now_add=True)
+    enviado_en = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-creado_en", "-id"]
+        indexes = [models.Index(fields=["estado", "creado_en"], name="envio_estado_creado")]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["proveedor", "fecha_visita"],
+                condition=Q(automatico=True),
+                name="envio_automatico_unico_por_visita",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"Envío {self.pk} a {self.destinatario}"
