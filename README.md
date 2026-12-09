@@ -50,28 +50,32 @@ FullStock reemplaza los cuadernos con una página web sencilla que corre en el c
 
 | | Módulo | Lo que resuelve |
 |:-:|---|---|
-| 🛒 | **Vender** | Registro rápido con búsqueda y atajos a los productos más vendidos. Acepta kilos y libras con coma decimal y ventas fiadas. Las ventas se anulan o corrigen sin perder el historial. |
-| 📦 | **Inventario** | Existencias según lo registrado, correcciones con motivo (conteo, daño, pérdida), aviso de productos duplicados y carga masiva desde Excel o CSV. |
-| 🚚 | **Pedidos** | Avisa si alguien ya pidió el producto. Al recibir suma al inventario y calcula el gasto; si llega menos, registra el faltante. Un pedido se recibe una sola vez. |
-| 🏪 | **Proveedores** | Directorio con los pedidos pendientes de cada uno, cada cuántos días viene y su próxima visita. Al pedirle algo le llega por correo la lista de lo pendiente, y antes de cada visita se le recuerda si hay pedidos nuevos. |
-| 💵 | **Fiados** | Lista de cobros ordenada por deuda, historial por cliente, abonos y límite de deuda configurable. |
+| 🛒 | **Vender** | Registro rápido con búsqueda y atajos a los productos más vendidos. Acepta kilos y libras con coma decimal y ventas fiadas. Las ventas se anulan o corrigen sin perder el historial, y quien cierra caja puede consultar las de cualquier día. |
+| 📦 | **Inventario** | Existencias según lo registrado, correcciones con motivo (conteo, daño, pérdida), aviso de productos duplicados y carga masiva desde Excel o CSV con una guía de cómo preparar el archivo. |
+| 🚚 | **Pedidos** | Avisa si alguien ya pidió el producto. Al recibir suma al inventario y calcula el gasto; si llega menos, registra el faltante. Un pedido se recibe una sola vez. Historial con gasto y faltantes. |
+| 🏪 | **Proveedores** | Cada cuántos días viene cada uno y su próxima visita, que se mueve sola al recibir. **Al pedirle algo le llega un correo** con todo lo pendiente; antes de la visita se le recuerda si hay pedidos que no ha recibido. Vista previa del correo e historial de envíos. |
+| 💵 | **Fiados** | Lista de cobros por deuda, nombre o tiempo sin movimiento, historial por cliente, abonos y límite de deuda configurable. |
 | 🧮 | **Cierre del día** | Contado, fiado, abonos, gastos y pérdidas. Compara el efectivo esperado con el contado en caja. |
 | 📊 | **Estadísticas** | Ventas por día, productos que más venden y ventas por persona en 7, 30 o 90 días. |
 | 👥 | **Usuarios y permisos** | Cada persona entra con su PIN. El dueño activa o desactiva cada función por colaborador y todo queda registrado a nombre de quien lo hizo. |
-| ⚙️ | **Configuración** | Inactividad, bloqueo por intentos fallidos, ventas sin existencia, límite de deuda, respaldos y con cuántos días de anticipación se envía el pedido a los proveedores. |
-| 🔎 | **Filtros** | Inventario (agotados, con pedido, por proveedor y unidad), pedidos pendientes e historial (proveedor, estado, fechas), ventas de cualquier día (quién, contado o fiado, producto) y fiados por orden. |
-| 🌙 | **Modo oscuro** | Cada usuario elige claro, oscuro o igual que el computador. Funciona en pantallas pequeñas: el menú se reduce a íconos. |
+| ⚙️ | **Configuración** | Inactividad, bloqueo por intentos fallidos, ventas sin existencia, límite de deuda, respaldos y el envío de pedidos por correo (al pedir y cuántos días antes de la visita). |
+| 🔎 | **Filtros** | En inventario, pedidos, historial y ventas: se actualizan al escribir, resaltan el filtro en uso y muestran etiquetas que se quitan con una ×. |
+| 🌙 | **Modo oscuro** | Cada usuario elige claro, oscuro o igual que el computador. Funciona en pantallas pequeñas: el menú se reduce a íconos. Los avisos aparecen flotando y se cierran solos. |
 
 ## Capturas
 
 <table>
   <tr>
     <td width="50%"><img src="docs/capturas/entrada.png" alt="Inicio de sesión"><br><sub><b>Inicio de sesión</b> con usuarios de demostración</sub></td>
-    <td width="50%"><img src="docs/capturas/inventario.png" alt="Inventario"><br><sub><b>Inventario</b> con pedidos pendientes y último conteo</sub></td>
+    <td width="50%"><img src="docs/capturas/inventario.png" alt="Inventario con filtros"><br><sub><b>Inventario</b> filtrado: con pedido pendiente, menos inventario primero</sub></td>
   </tr>
   <tr>
     <td><img src="docs/capturas/nuevo_pedido.png" alt="Nuevo pedido"><br><sub><b>Nuevo pedido</b>: avisa si el producto ya fue pedido</sub></td>
-    <td><img src="docs/capturas/pedidos.png" alt="Pedidos pendientes"><br><sub><b>Pedidos pendientes</b> ordenados por espera</sub></td>
+    <td><img src="docs/capturas/pedidos.png" alt="Pedidos pendientes"><br><sub><b>Pedidos pendientes</b> de un proveedor, con su costo estimado</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/capturas/proveedores.png" alt="Proveedores"><br><sub><b>Proveedores</b>: cada cuántos días vienen y su próxima visita</sub></td>
+    <td><img src="docs/capturas/correo_proveedor.png" alt="Correo al proveedor"><br><sub><b>Correo al proveedor</b> con la lista de lo pendiente</sub></td>
   </tr>
   <tr>
     <td><img src="docs/capturas/fiados.png" alt="Fiados"><br><sub><b>Fiados</b>: lista de cobros y total por cobrar</sub></td>
@@ -79,10 +83,11 @@ FullStock reemplaza los cuadernos con una página web sencilla que corre en el c
   </tr>
   <tr>
     <td><img src="docs/capturas/estadisticas.png" alt="Estadísticas"><br><sub><b>Estadísticas</b> por periodo</sub></td>
-    <td><img src="docs/capturas/usuarios.png" alt="Nuevo usuario con permisos"><br><sub><b>Permisos</b> por colaborador</sub></td>
+    <td><img src="docs/capturas/cargar_excel.png" alt="Ayuda para cargar desde Excel"><br><sub><b>Carga desde Excel</b> con la guía del formato</sub></td>
   </tr>
   <tr>
-    <td colspan="2"><img src="docs/capturas/oscuro.png" alt="Modo oscuro"><br><sub><b>Modo oscuro</b></sub></td>
+    <td><img src="docs/capturas/usuarios.png" alt="Nuevo usuario con permisos"><br><sub><b>Permisos</b> por colaborador</sub></td>
+    <td><img src="docs/capturas/oscuro.png" alt="Modo oscuro"><br><sub><b>Modo oscuro</b></sub></td>
   </tr>
 </table>
 
@@ -96,8 +101,18 @@ FullStock reemplaza los cuadernos con una página web sencilla que corre en el c
 | `marta` | `5678` | Colaboradora: vende, hace pedidos, fía y recibe abonos |
 | `andres` | `9012` | Colaborador que solo puede vender |
 
+**Qué datos trae.** La demo simula 45 días de una tienda de barrio con las mismas reglas de la aplicación, así que todo cuadra entre sí:
+
+- 35 productos con precios de Colombia, de pan y huevos a granos, gaseosas y aseo.
+- 7 proveedores, cada uno con su frecuencia (la panadería todos los días, las verduras cada 3, el mayorista cada 15). Lo que se les pide sale de lo que se vendió, y a veces llega menos.
+- Unas 1.200 ventas repartidas según la hora y el día: más en fin de semana y en quincena.
+- 8 clientes de fiado, cada uno con su forma de pagar, y uno cerca del límite de deuda.
+- Mermas de perecederos, algunas ventas anuladas y el cierre de caja de cada noche.
+
+Los proveedores de la demo no tienen correo, para que no le lleguen correos a nadie. Para probar el envío, ponle tu correo a uno y registra un pedido.
+
 > [!NOTE]
-> La demostración usa el plan gratuito de Render. Si nadie la abre en 15 minutos se duerme, y la primera carga tarda cerca de un minuto. Los datos son de ejemplo y cualquiera puede modificarlos.
+> La demostración usa el plan gratuito de Render. Si nadie la abre en 15 minutos se duerme, y la primera carga tarda cerca de un minuto. Cualquiera puede modificar los datos; si al arrancar tienen más de 7 días, se vuelven a generar al día de hoy.
 
 ## Cómo está hecho
 
@@ -177,6 +192,9 @@ uv run python manage.py enviar_correos
 
 Al registrar un pedido, el proveedor recibe de inmediato la lista completa de lo pendiente (se puede apagar en Configuración). El aviso antes de la visita solo sale si hay pedidos que todavía no se le han enviado. Un correo que falla se reintenta hasta 5 veces.
 
+> [!IMPORTANT]
+> Para enviar a cualquier proveedor hace falta un **dominio propio** verificado en el servicio. Sin dominio, Resend solo envía al correo con el que se creó la cuenta (remitente `onboarding@resend.dev`), que alcanza para probar. Brevo no acepta remitentes de Gmail ni de otros correos gratuitos.
+
 ## Pruebas y calidad
 
 ```bash
@@ -191,13 +209,15 @@ La [integración continua](.github/workflows/ci.yml) corre todas las pruebas en 
 - Una prueba de invariantes que hace 60 operaciones al azar y verifica que inventario y deudas sigan cuadrando.
 - La matriz de permisos de todas las pantallas.
 - Que las pantallas principales no hagan consultas de más a la base de datos.
-- El correo a proveedores: cola, reintentos, un solo envío por visita y que una falla de red no impida entrar.
+- El correo a proveedores: envío al pedir, cola, reintentos, que el recordatorio no repita lo ya enviado y que una falla de red no impida entrar ni guardar.
+- Los filtros de cada lista y sus etiquetas, y que los avisos de éxito se cierren solos y los de error no.
+- Que los datos de demostración cuadren: inventario, deudas dentro del límite, pedidos y cierres.
 - Que ninguna pantalla muestre texto de más en el título de la pestaña ni código de plantilla.
 - Que «Cerrar sesión» esté en todas las pantallas y se pueda pulsar en cualquier tamaño de pantalla.
 
 ## Despliegue
 
-**Versión web de demostración.** [`render.yaml`](render.yaml) describe el servicio web y la base PostgreSQL en Render (plan gratuito). Al arrancar, el servicio aplica migraciones y `cargar_demo` agrega solo los datos de ejemplo que falten.
+**Versión web de demostración.** [`render.yaml`](render.yaml) describe el servicio web y la base PostgreSQL en Render (plan gratuito). Al arrancar, el servicio aplica migraciones y corre `cargar_demo`: si la base está vacía carga la demo, y si los datos tienen más de 7 días o son de una versión anterior, los vuelve a generar. Para hacerlo a mano: `cargar_demo --reiniciar` (solo PostgreSQL). Las variables del correo se llenan en el panel de Render; no van en el repositorio.
 
 **Versión de la tienda.** Corre en el computador del mostrador (Windows 10 u 11) y solo escucha en `127.0.0.1`:
 
@@ -210,17 +230,17 @@ uv run python manage.py servir    # migra y sirve en http://127.0.0.1:8000
 
 ```text
 apps/
-├── nucleo/       dinero, cantidades, fechas, permisos, bitácora, configuración
+├── nucleo/       dinero, cantidades, fechas, permisos, bitácora, configuración, filtros
 ├── usuarios/     PIN, bloqueo, clave de recuperación, permisos, apariencia
 ├── catalogo/     productos
 ├── inventario/   movimientos, existencias, correcciones, carga desde Excel
-├── ventas/       vender, ventas de hoy, anular y corregir
+├── ventas/       vender, ventas por día, anular, corregir y datos de demostración
 ├── fiados/       clientes, deudas, abonos, lista de cobros
-├── pedidos/      proveedores, pedidos, recepción y cancelación
+├── pedidos/      proveedores, pedidos, recepción, cancelación y correo a proveedores
 └── reportes/     cierre del día y estadísticas
 config/           configuración de Django
 templates/        HTML de cada pantalla
-static/           estilos, HTMX y logo
+static/           estilos, HTMX, JavaScript propio y logo
 docs/             decisiones y capturas
 ```
 
@@ -230,6 +250,8 @@ docs/             decisiones y capturas
 - [x] Vender, inventario, pedidos, proveedores y fiados
 - [x] Cierre del día y estadísticas
 - [x] Carga desde Excel y modo oscuro
+- [x] Pedidos por correo a proveedores
+- [x] Filtros en las listas
 - [x] Versión web de demostración
 - [ ] Respaldo automático a USB (versión de la tienda)
 - [ ] Instalador para Windows (versión de la tienda)
