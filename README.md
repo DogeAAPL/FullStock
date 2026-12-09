@@ -92,8 +92,8 @@ FullStock reemplaza los cuadernos con una página web sencilla que corre en el c
 | Usuario | PIN | Rol |
 |---|---|---|
 | `jeancarlo` | `1234` | Dueño: tiene acceso a todo |
-| `esposa` | `5678` | Colaboradora con los permisos por defecto |
-| `hermano` | `9012` | Colaborador que solo puede vender |
+| `marta` | `5678` | Colaboradora: vende, hace pedidos, fía y recibe abonos |
+| `andres` | `9012` | Colaborador que solo puede vender |
 
 > [!NOTE]
 > La demostración usa el plan gratuito de Render. Si nadie la abre en 15 minutos se duerme, y la primera carga tarda cerca de un minuto. Los datos son de ejemplo y cualquiera puede modificarlos.
