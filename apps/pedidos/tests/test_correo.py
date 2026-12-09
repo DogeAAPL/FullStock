@@ -217,3 +217,56 @@ class BuzonRoto:
 
     def send_messages(self, mensajes):
         raise ConnectionError("sin conexión")
+
+
+# --- Envío al registrar un pedido -------------------------------------------
+
+
+def _pedir_en_pantalla(web, producto, proveedor, cantidad):
+    return web.post(
+        reverse("pedidos:nuevo"),
+        {
+            "producto_id": producto.pk,
+            "proveedor_id": proveedor.pk,
+            "cantidad": str(cantidad),
+            "costo_unitario": "1000",
+            "fecha_pedido": hoy().isoformat(),
+        },
+        follow=True,
+    )
+
+
+def test_al_pedir_se_le_envia_lo_pendiente(cliente_web, dueno, atun, tomate, pepsi):
+    web = cliente_web(dueno)
+    respuesta = _pedir_en_pantalla(web, atun, pepsi, 24)
+    assert "Se le envió el pedido por correo" in respuesta.content.decode()
+    assert len(mail.outbox) == 1 and "Atún lata" in mail.outbox[0].body
+    _pedir_en_pantalla(web, tomate, pepsi, 5)
+    # El segundo correo trae la lista completa, no solo lo nuevo.
+    assert len(mail.outbox) == 2
+    assert "Atún lata" in mail.outbox[1].body and "Tomate chonto" in mail.outbox[1].body
+
+
+def test_al_pedir_sin_correo_o_apagado_no_se_envia(cliente_web, dueno, atun, pepsi):
+    web = cliente_web(dueno)
+    sin_correo = servicios.crear_proveedor(dueno, "Sin correo")
+    _pedir_en_pantalla(web, atun, sin_correo, 1)
+    actualizar_configuracion(dueno, {"enviar_al_pedir": False})
+    _pedir_en_pantalla(web, atun, pepsi, 1)
+    assert mail.outbox == [] and not EnvioResumen.objects.exists()
+
+
+def test_al_pedir_con_falla_de_correo_el_pedido_queda_guardado(
+    settings, cliente_web, dueno, atun, pepsi
+):
+    settings.EMAIL_BACKEND = "apps.pedidos.tests.test_correo.BuzonRoto"
+    respuesta = _pedir_en_pantalla(cliente_web(dueno), atun, pepsi, 24)
+    assert "quedó en cola" in respuesta.content.decode()
+    assert servicios.pendientes().count() == 1
+
+
+def test_automatico_no_repite_lo_que_ya_se_envio(cliente_web, dueno, atun, tomate, pepsi):
+    _pedir_en_pantalla(cliente_web(dueno), atun, pepsi, 24)
+    assert correo.programar_automaticos() == 0  # ya lo tiene en su correo
+    _pedir(dueno, tomate, pepsi, 1_000)  # pedido nuevo que no se le ha enviado
+    assert correo.programar_automaticos() == 1

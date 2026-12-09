@@ -23,6 +23,8 @@
     </section>
     <section class="tarjeta">
       <h2>Pedidos por correo a proveedores</h2>
+      <label class="casilla campo">{{ form.enviar_al_pedir }} {{ form.enviar_al_pedir.label }}</label>
+      <p class="ayuda" style="margin-top: -8px; margin-bottom: 16px">{{ form.enviar_al_pedir.help_text }}</p>
       {% include "_campo.html" with campo=form.dias_aviso_proveedor %}
       <p class="ayuda">
         {% if correo.configurado %}Servicio de correo: <strong>{{ correo.proveedor|capfirst }}</strong>, enviando desde {{ correo.remitente }}.

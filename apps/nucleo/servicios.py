@@ -12,6 +12,7 @@ CAMPOS_CONFIGURACION = (
     "limite_deuda",
     "horas_respaldo",
     "carpeta_usb",
+    "enviar_al_pedir",
     "dias_aviso_proveedor",
 )
 

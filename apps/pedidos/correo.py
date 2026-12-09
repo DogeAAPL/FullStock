@@ -13,6 +13,7 @@ from django.conf import settings
 from django.core.cache import cache
 from django.core.mail import EmailMessage
 from django.db import IntegrityError, transaction
+from django.db.models import Max, Q
 from django.utils import timezone
 
 from apps.nucleo import cantidades
@@ -32,6 +33,13 @@ _DIAS = ("lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domin
 
 def fecha_legible(dia: date) -> str:
     return f"{_DIAS[dia.weekday()]} {dia:%d/%m}"
+
+
+def visita_vigente(proveedor: Proveedor) -> date | None:
+    """La próxima visita, si no ha pasado; una fecha vieja no se pone en el asunto."""
+    if proveedor.proxima_visita and proveedor.proxima_visita >= hoy():
+        return proveedor.proxima_visita
+    return None
 
 
 def pendientes_de(proveedor: Proveedor):
@@ -132,8 +140,38 @@ def enviar_pendientes(limite: int = 20) -> int:
     return enviados
 
 
+def avisar_pedido_nuevo(por, proveedor: Proveedor) -> tuple[str, str] | None:
+    """Tras registrar un pedido: le envía al proveedor la lista de lo pendiente.
+
+    Devuelve (nivel, mensaje) para mostrar, o None si no aplica. Nunca lanza:
+    el pedido ya quedó guardado aunque el correo no salga.
+    """
+    if not proveedor.correo or not Configuracion.cargar().enviar_al_pedir:
+        return None
+    try:
+        envio = encolar(por, proveedor, fecha_visita=visita_vigente(proveedor))
+        salio = enviar(envio)
+    except Exception:
+        registro.exception("No se pudo avisar al proveedor %s", proveedor.pk)
+        return (
+            "info",
+            "El correo al proveedor no se pudo preparar; puedes enviarlo desde Proveedores.",
+        )
+    if salio:
+        return ("success", f"Se le envió el pedido por correo ({envio.destinatario}).")
+    if settings.CORREO_CONFIGURADO:
+        return ("info", "El correo al proveedor quedó en cola; se reintentará automáticamente.")
+    return (
+        "info",
+        "El correo al proveedor quedó en cola hasta que se configure el servicio de correo.",
+    )
+
+
 def programar_automaticos(dia: date | None = None) -> int:
-    """Encola el resumen de los proveedores que vienen pronto y tienen pedidos pendientes."""
+    """Encola el resumen de los proveedores que vienen pronto y tienen pedidos pendientes.
+
+    Si ya se le envió un correo después de su último pedido, no se le repite.
+    """
     dia = dia or hoy()
     anticipacion = Configuracion.cargar().dias_aviso_proveedor
     proveedores = (
@@ -143,10 +181,18 @@ def programar_automaticos(dia: date | None = None) -> int:
             proxima_visita__lte=dia + timedelta(days=anticipacion),
             pedidos__estado=EstadoPedido.PENDIENTE,
         )
+        .annotate(
+            ultimo_pedido=Max(
+                "pedidos__creado_en", filter=Q(pedidos__estado=EstadoPedido.PENDIENTE)
+            ),
+            ultimo_envio=Max("envios__creado_en", filter=~Q(envios__estado=EstadoEnvio.FALLIDO)),
+        )
         .distinct()
     )
     creados = 0
     for proveedor in proveedores:
+        if proveedor.ultimo_envio and proveedor.ultimo_envio >= proveedor.ultimo_pedido:
+            continue  # ya tiene todo lo pendiente en su correo
         envio = encolar(None, proveedor, automatico=True, fecha_visita=proveedor.proxima_visita)
         creados += envio is not None
     return creados

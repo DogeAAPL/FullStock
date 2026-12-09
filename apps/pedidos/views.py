@@ -75,7 +75,7 @@ def nuevo(request):
         try:
             if producto is None:
                 raise ReglaNegocio("Elige un producto.")
-            servicios.crear_pedido(
+            pedido = servicios.crear_pedido(
                 request.user,
                 producto_id=producto.pk,
                 proveedor_id=form.cleaned_data["proveedor_id"],
@@ -87,6 +87,8 @@ def nuevo(request):
             form.add_error(None, str(error))
         else:
             messages.success(request, f"Pedido de «{producto.nombre}» guardado.")
+            if aviso := correo.avisar_pedido_nuevo(request.user, pedido.proveedor):
+                getattr(messages, aviso[0])(request, aviso[1])
             return redirect("pedidos:pendientes")
     contexto = _contexto_pedido(form, producto)
     contexto["sin_proveedores"] = not proveedores.exists()
@@ -281,7 +283,9 @@ def enviar_pedido(request, pk: int):
     """Botón «Enviar pedido ahora»: encola el resumen e intenta mandarlo ya."""
     proveedor = get_object_or_404(Proveedor, pk=pk)
     try:
-        envio = correo.encolar(request.user, proveedor, fecha_visita=proveedor.proxima_visita)
+        envio = correo.encolar(
+            request.user, proveedor, fecha_visita=correo.visita_vigente(proveedor)
+        )
     except ReglaNegocio as error:
         messages.error(request, str(error))
     else:

@@ -63,6 +63,11 @@ class Configuracion(models.Model):
         validators=_rango("horas_respaldo"),
     )
     carpeta_usb = models.CharField("Carpeta de respaldo en USB", max_length=260, blank=True)
+    enviar_al_pedir = models.BooleanField(
+        "Enviar el pedido al proveedor apenas se registre",
+        default=True,
+        help_text="Si tiene correo, le llega lo pendiente cada vez que se le pide algo.",
+    )
     dias_aviso_proveedor = models.PositiveSmallIntegerField(
         "Días antes de la visita para enviar el pedido al proveedor",
         default=1,

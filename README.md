@@ -53,7 +53,7 @@ FullStock reemplaza los cuadernos con una página web sencilla que corre en el c
 | 🛒 | **Vender** | Registro rápido con búsqueda y atajos a los productos más vendidos. Acepta kilos y libras con coma decimal y ventas fiadas. Las ventas se anulan o corrigen sin perder el historial. |
 | 📦 | **Inventario** | Existencias según lo registrado, correcciones con motivo (conteo, daño, pérdida), aviso de productos duplicados y carga masiva desde Excel o CSV. |
 | 🚚 | **Pedidos** | Avisa si alguien ya pidió el producto. Al recibir suma al inventario y calcula el gasto; si llega menos, registra el faltante. Un pedido se recibe una sola vez. |
-| 🏪 | **Proveedores** | Directorio con los pedidos pendientes de cada uno, cada cuántos días viene y su próxima visita. Antes de cada visita le llega por correo la lista de lo que hay que traer; también se puede enviar al momento. |
+| 🏪 | **Proveedores** | Directorio con los pedidos pendientes de cada uno, cada cuántos días viene y su próxima visita. Al pedirle algo le llega por correo la lista de lo pendiente, y antes de cada visita se le recuerda si hay pedidos nuevos. |
 | 💵 | **Fiados** | Lista de cobros ordenada por deuda, historial por cliente, abonos y límite de deuda configurable. |
 | 🧮 | **Cierre del día** | Contado, fiado, abonos, gastos y pérdidas. Compara el efectivo esperado con el contado en caja. |
 | 📊 | **Estadísticas** | Ventas por día, productos que más venden y ventas por persona en 7, 30 o 90 días. |
@@ -174,12 +174,12 @@ Los envíos automáticos se revisan al iniciar sesión (como mucho una vez por h
 uv run python manage.py enviar_correos
 ```
 
-Cada proveedor recibe un solo correo automático por visita, y uno que falla se reintenta hasta 5 veces.
+Al registrar un pedido, el proveedor recibe de inmediato la lista completa de lo pendiente (se puede apagar en Configuración). El aviso antes de la visita solo sale si hay pedidos que todavía no se le han enviado. Un correo que falla se reintenta hasta 5 veces.
 
 ## Pruebas y calidad
 
 ```bash
-uv run pytest                              # 238 pruebas
+uv run pytest                              # 242 pruebas
 uv run ruff check . && uv run ruff format --check .
 uv run python manage.py verificar_saldos   # existencias contra movimientos
 ```
