@@ -179,7 +179,7 @@ Al registrar un pedido, el proveedor recibe de inmediato la lista completa de lo
 ## Pruebas y calidad
 
 ```bash
-uv run pytest                              # 243 pruebas
+uv run pytest                              # 270 pruebas
 uv run ruff check . && uv run ruff format --check .
 uv run python manage.py verificar_saldos   # existencias contra movimientos
 ```
@@ -191,6 +191,7 @@ La [integración continua](.github/workflows/ci.yml) corre todas las pruebas en 
 - La matriz de permisos de todas las pantallas.
 - Que las pantallas principales no hagan consultas de más a la base de datos.
 - El correo a proveedores: cola, reintentos, un solo envío por visita y que una falla de red no impida entrar.
+- Que ninguna pantalla muestre texto de más en el título de la pestaña ni código de plantilla.
 - Que «Cerrar sesión» esté en todas las pantallas y se pueda pulsar en cualquier tamaño de pantalla.
 
 ## Despliegue

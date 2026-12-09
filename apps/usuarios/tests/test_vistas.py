@@ -1,3 +1,4 @@
+import re
 import time
 
 import pytest
@@ -140,3 +141,25 @@ def test_vista_permite_a_quien_tiene_el_permiso(nombre, crear_colaborador, clien
     respuesta = cliente_web(colaborador).get(_url(nombre, patron))
     # 404/405 son válidos (objeto inexistente o vista solo POST): lo que importa es que no sea 403.
     assert respuesta.status_code != 403
+
+
+@pytest.mark.parametrize(
+    "nombre",
+    [n for n, p in _vistas() if n not in _PUBLICAS and "<" not in str(p.pattern)],
+    ids=lambda n: n,
+)
+def test_pantalla_sin_texto_que_no_corresponde(nombre, dueno, cliente_web):
+    """El título de la pestaña es una línea corta y no se ve código de plantilla."""
+    respuesta = cliente_web(dueno).get(reverse(nombre))
+    if respuesta.status_code != 200 or "text/html" not in respuesta["Content-Type"]:
+        return  # descargas o redirecciones
+    html = respuesta.content.decode()
+    if "<html" not in html:
+        return  # fragmentos de HTMX
+    titulo = re.search(r"<title>(.*?)</title>", html, re.S).group(1).strip()
+    assert "\n" not in titulo and "<" not in titulo and len(titulo) <= 80, titulo
+    sin_scripts = re.sub(r"<script.*?</script>", "", html, flags=re.S)
+    for marca in ("{{", "}}", "{%", "%}"):
+        assert marca not in sin_scripts
+    ids = re.findall(r'\sid="([^"]+)"', html)
+    assert len(ids) == len(set(ids)), "hay elementos con el mismo id"

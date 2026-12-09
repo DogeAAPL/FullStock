@@ -1,44 +1,6 @@
 {% extends "base.html" %}
 {% load formato %}
-{% block titulo %}Cargar productos
-<dialog id="ayuda-carga" class="dialogo-ancho" aria-labelledby="ayuda-carga-titulo">
-  <h2 id="ayuda-carga-titulo" style="margin-top: 0" tabindex="-1" autofocus>Cómo preparar el archivo</h2>
-  <p>Una hoja de Excel (o un CSV) con <strong>un producto por fila</strong>. La primera fila lleva los títulos de las columnas. Así se ve:</p>
-
-  <table class="hoja-ejemplo" aria-label="Ejemplo de hoja de Excel">
-    <thead><tr><th></th><th>A</th><th>B</th><th>C</th><th>D</th></tr></thead>
-    <tbody>
-      <tr class="titulos"><th>1</th><td>nombre</td><td>unidad</td><td>precio</td><td>cantidad</td></tr>
-      <tr><th>2</th><td>Arroz 500 g</td><td>unidad</td><td class="num">2500</td><td class="num">40</td></tr>
-      <tr><th>3</th><td>Tomate chonto</td><td>kg</td><td class="num">3000</td><td class="num">12,5</td></tr>
-      <tr><th>4</th><td>Panela</td><td>libra</td><td class="num">2400</td><td class="num"></td></tr>
-    </tbody>
-  </table>
-
-  <table class="tabla" style="margin-top: 18px">
-    <thead><tr><th>Columna</th><th>Qué poner</th></tr></thead>
-    <tbody>
-      <tr><td><strong>nombre</strong></td><td>El nombre como aparecerá en la tienda. <span class="ayuda" style="display: inline">También sirve «producto».</span></td></tr>
-      <tr><td><strong>unidad</strong></td><td><code>unidad</code>, <code>kg</code> o <code>libra</code> (también und, kilo, lb).</td></tr>
-      <tr><td><strong>precio</strong></td><td>Precio de venta en pesos: por unidad, por kilo o por libra. Sirve 2500, 2.500 o $2.500.</td></tr>
-      <tr><td><strong>cantidad</strong> <span class="ayuda" style="display: inline">opcional</span></td><td>Lo que hay hoy en la tienda. En kg puede llevar decimales (12,5). Vacía = sin inventario.</td></tr>
-    </tbody>
-  </table>
-
-  <ol class="pasos-carga">
-    <li>Llena la hoja o descarga el formato de ejemplo y escribe encima.</li>
-    <li>Guárdala como <strong>.xlsx</strong> o <strong>.csv</strong> (máximo 2 MB y 2.000 productos).</li>
-    <li>Súbela y pulsa «Revisar archivo». <strong>Todavía no se crea nada</strong>: verás cuántos productos se crearán, cuáles ya existen y qué filas tienen errores.</li>
-    <li>Si todo está bien, confirma. Las filas con errores y los productos que ya existen se saltan; el resto se carga.</li>
-  </ol>
-  <p class="ayuda">Solo se lee la primera hoja. Las columnas de más y las filas vacías se ignoran, y el orden de las columnas no importa.</p>
-
-  <div class="acciones-modal">
-    <a class="boton secundario" href="{% url 'inventario:formato' %}">Descargar formato de ejemplo</a>
-    <button type="button" class="boton" data-cerrar-modal>Entendido</button>
-  </div>
-</dialog>
-{% endblock %}
+{% block titulo %}Cargar productos{% endblock %}
 {% block contenido %}
 <div class="encabezado">
   <h1>Cargar productos desde una lista</h1>
