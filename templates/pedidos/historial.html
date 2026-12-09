@@ -8,16 +8,15 @@
 </div>
 <section class="tarjeta">
   <form class="filtros" hx-get="{% url 'pedidos:historial' %}" hx-target="#tabla-historial" hx-trigger="input changed delay:300ms, search" hx-push-url="true" hx-sync="this:replace">
-    <div class="filtro ancho"><label for="f-q">Producto</label>
-      <input id="f-q" type="search" name="q" value="{{ f.q }}" placeholder="Escribe parte del nombre…" autocomplete="off"></div>
-    <div class="filtro"><label for="f-proveedor">Proveedor</label>
-      <select id="f-proveedor" name="proveedor"><option value="">Todos</option>{% for pr in proveedores %}<option value="{{ pr.pk }}"{% if f.proveedor == pr.pk|stringformat:"d" %} selected{% endif %}>{{ pr.nombre }}</option>{% endfor %}</select></div>
-    <div class="filtro"><label for="f-estado">Estado</label>
-      <select id="f-estado" name="estado">{% for v, t in estados %}<option value="{{ v }}"{% if f.estado == v %} selected{% endif %}>{{ t }}</option>{% endfor %}</select></div>
-    <div class="filtro"><label for="f-desde">Desde</label><input id="f-desde" type="date" name="desde" value="{{ f.desde }}"></div>
-    <div class="filtro"><label for="f-hasta">Hasta</label><input id="f-hasta" type="date" name="hasta" value="{{ f.hasta }}"></div>
-    <a class="limpiar" href="{% url 'pedidos:historial' %}">Limpiar filtros</a>
-  </form>
+  <div class="filtros-cabecera"><span>{% include "_icono.html" with nombre="filtro" %}Filtros</span><a class="limpiar" href="{% url 'pedidos:historial' %}">Limpiar</a></div>
+  <div class="filtros-campos">
+    {% include "_filtro_texto.html" with id="f-q" nombre="q" etiqueta="Producto" icono="buscar" actual=f.q ayuda="Escribe parte del nombre…" ancho=True %}
+    {% include "_filtro_select.html" with id="f-proveedor" nombre="proveedor" etiqueta="Proveedor" icono="camion" opciones=proveedores actual=f.proveedor vacio="Todos" %}
+    {% include "_filtro_select.html" with id="f-estado" nombre="estado" etiqueta="Estado" icono="estado" opciones=estados actual=f.estado vacio="Todos" %}
+    {% include "_filtro_texto.html" with id="f-desde" nombre="desde" etiqueta="Desde" icono="calendario" tipo="date" actual=f.desde %}
+    {% include "_filtro_texto.html" with id="f-hasta" nombre="hasta" etiqueta="Hasta" icono="calendario" tipo="date" actual=f.hasta %}
+  </div>
+</form>
   <div id="tabla-historial">{% include "pedidos/_tabla_historial.html" %}</div>
 </section>
 {% endblock %}

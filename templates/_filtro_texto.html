@@ -1,0 +1,7 @@
+{% comment %}Campo de texto o fecha de un filtro. Variables: id, nombre, etiqueta, icono, tipo, actual, ayuda, ancho, extra_attrs.{% endcomment %}
+<div class="filtro{% if ancho %} ancho{% endif %}{% if actual and not neutro %} activo{% endif %}">
+  <label for="{{ id }}">{{ etiqueta }}</label>
+  <div class="control">{% include "_icono.html" with nombre=icono %}
+    <input id="{{ id }}" type="{{ tipo|default:'search' }}" name="{{ nombre }}" value="{{ actual|default:'' }}"{% if ayuda %} placeholder="{{ ayuda }}"{% endif %} autocomplete="off"{% if max %} max="{{ max }}"{% endif %}{% if recargar %} data-recargar{% endif %}>
+  </div>
+</div>

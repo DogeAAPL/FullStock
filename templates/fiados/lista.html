@@ -9,14 +9,12 @@
 <div class="rejilla-2">
   <section class="tarjeta">
     <h2>Lista de cobros</h2>
-    <form class="acciones" style="margin-bottom: 12px" hx-get="{% url 'fiados:lista' %}" hx-target="#tabla-fiados" hx-trigger="input changed delay:250ms from:#buscar-cliente, change">
-      <input id="buscar-cliente" type="search" name="q" value="{{ q }}" placeholder="Buscar cliente…" autocomplete="off">
-      <select name="orden" aria-label="Ordenar" style="width: auto; margin: 0">
-        <option value=""{% if not orden %} selected{% endif %}>Más deuda primero</option>
-        <option value="nombre"{% if orden == "nombre" %} selected{% endif %}>Por nombre</option>
-        <option value="antiguo"{% if orden == "antiguo" %} selected{% endif %}>Más tiempo sin movimiento</option>
-      </select>
-      <label class="casilla" style="margin: 0; white-space: nowrap"><input type="checkbox" name="todos" value="1"{% if todos %} checked{% endif %}> Ver también los que no deben</label>
+    <form class="filtros compactos" hx-get="{% url 'fiados:lista' %}" hx-target="#tabla-fiados" hx-trigger="input changed delay:250ms, search, change">
+      <div class="filtros-campos">
+        {% include "_filtro_texto.html" with id="buscar-cliente" nombre="q" etiqueta="Cliente" icono="buscar" actual=q ayuda="Buscar cliente…" ancho=True %}
+        {% include "_filtro_select.html" with id="f-orden" nombre="orden" etiqueta="Ordenar por" icono="ordenar" opciones=ordenes actual=orden vacio="Más deuda primero" %}
+      </div>
+      <label class="casilla" style="margin: 10px 0 0"><input type="checkbox" name="todos" value="1"{% if todos %} checked{% endif %}> Ver también los que no deben</label>
     </form>
     <div id="tabla-fiados">{% include "fiados/_tabla.html" %}</div>
   </section>

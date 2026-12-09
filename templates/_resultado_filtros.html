@@ -1,0 +1,9 @@
+{% comment %}Contador de resultados y etiquetas de los filtros activos.
+Variables: cantidad, sustantivo (singular), plural, chips, extra (texto opcional).{% endcomment %}
+<div class="resultado-filtros">
+  <span class="contador">{% include "_icono.html" with nombre="lista" %}<strong>{{ cantidad }}</strong> {% if cantidad == 1 %}{{ sustantivo }}{% else %}{{ plural }}{% endif %}{% if extra %}<span class="extra">· {{ extra }}</span>{% endif %}</span>
+  {% for chip in chips %}
+    <a class="chip" href="{{ chip.quitar }}" title="Quitar este filtro"><span class="chip-etiqueta">{{ chip.etiqueta }}:</span> {{ chip.valor }}{% include "_icono.html" with nombre="cerrar" %}</a>
+  {% endfor %}
+  {% if chips|length > 1 %}<a class="chip limpiar-todo" href="{{ request.path }}">Quitar todos</a>{% endif %}
+</div>

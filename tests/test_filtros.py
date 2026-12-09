@@ -58,7 +58,7 @@ def test_inventario_por_estado_proveedor_y_unidad(cliente_web, dueno, atun, toma
     assert "Atún lata" in del_proveedor and "Tomate chonto" not in del_proveedor
     por_kilo = _html(web, "inventario:lista", unidad="kg")
     assert "Tomate chonto" in por_kilo and "Atún lata" not in por_kilo
-    assert "1 producto con estos filtros" in por_kilo
+    assert "<strong>1</strong> producto" in por_kilo
     # Valores raros no rompen la pantalla.
     assert (
         web.get(reverse("inventario:lista"), {"proveedor": "x", "unidad": "?"}).status_code == 200
@@ -77,6 +77,20 @@ def test_inventario_htmx_devuelve_solo_la_tabla(cliente_web, dueno, atun):
     )
     assert "<html" not in respuesta.content.decode()
     assert "Atún lata" in respuesta.content.decode()
+
+
+def test_filtros_activos_se_muestran_y_se_pueden_quitar(cliente_web, dueno, atun, proveedores):
+    _pedir(dueno, atun, proveedores[0])
+    html = _html(
+        cliente_web(dueno), "inventario:lista", proveedor=proveedores[0].pk, unidad="und", q=""
+    )
+    assert '<span class="chip-etiqueta">Lo trae:</span> Postobón' in html
+    assert '<span class="chip-etiqueta">Por:</span> Unidad' in html
+    # Quitar el proveedor deja el resto de filtros (y no arrastra los vacíos).
+    assert 'href="/inventario/?unidad=und"' in html
+    assert "Quitar todos" in html
+    # Un id que no existe no se muestra como filtro.
+    assert "Lo trae:" not in _html(cliente_web(dueno), "inventario:lista", proveedor=999)
 
 
 # --- Pedidos ----------------------------------------------------------------
@@ -126,10 +140,10 @@ def test_ventas_por_tipo_persona_y_producto(
     assert "Anulada por" not in _html(web, "ventas:hoy", tipo="fiado")
     assert "Anulada por" in _html(web, "ventas:hoy", tipo="anuladas")
     de_marta = _html(web, "ventas:hoy", quien=colaboradora.pk)
-    assert "1 venta con estos filtros" in de_marta
+    assert "<strong>1</strong> venta" in de_marta
     con_tomate = _html(web, "ventas:hoy", q="tomate")
     assert f"{fiada.total:,}".replace(",", ".") in con_tomate
-    assert "1 venta con estos filtros" in con_tomate
+    assert "<strong>1</strong> venta" in con_tomate
 
 
 def test_ventas_de_otro_dia_solo_para_quien_cierra_caja(
@@ -196,7 +210,7 @@ def test_mensajes_de_exito_se_van_y_los_errores_se_quedan(rf, dueno):
         },
         request=peticion,
     )
-    exito = html[html.index('<li class="success"') : html.index("Pedido recibido.")]
-    error = html[html.index('<li class="error"') : html.index("No se pudo guardar.")]
+    exito = html[html.index('<li class="mensaje success"') : html.index("Pedido recibido.")]
+    error = html[html.index('<li class="mensaje error"') : html.index("No se pudo guardar.")]
     assert "data-se-va" in exito and "data-se-va" not in error
     assert html.count('class="cerrar-mensaje"') == 2

@@ -18,6 +18,7 @@ from apps.nucleo.decoradores import requiere_permiso
 from apps.nucleo.dinero import formatear_pesos, leer_pesos
 from apps.nucleo.errores import ReglaNegocio
 from apps.nucleo.fechas import hoy
+from apps.nucleo.filtros import citado, filtros_activos, nombre_de
 from apps.nucleo.numeros import leer_numero
 from apps.nucleo.texto import normalizar
 from apps.usuarios.models import Usuario
@@ -209,17 +210,33 @@ def ventas_hoy(request):
     if texto := normalizar(datos.get("q", "")):
         ventas = ventas.filter(lineas__producto__nombre_normalizado__contains=texto).distinct()
     lista = list(ventas)
-    filtrado = any(datos.get(c) for c in ("quien", "tipo", "q"))
+    chips = filtros_activos(
+        request,
+        {
+            "q": ("Producto", citado),
+            "quien": ("Registró", nombre_de(Usuario)),
+            "tipo": ("Tipo", dict(TIPOS_VENTA)),
+        },
+    )
+    total_filtrado = sum(v.total for v in lista if not v.anulada)
     contexto = {
         "ventas": lista,
         "dia": dia,
         "es_hoy": dia == hoy(),
         "resumen": servicios.resumen_del_dia(dia),
-        "filtrado": filtrado,
-        "total_filtrado": sum(v.total for v in lista if not v.anulada),
+        "filtrado": bool(chips),
+        "chips": chips,
+        "total_texto": f"{formatear_pesos(total_filtrado)} sin contar anuladas",
+        "dia_iso": dia.isoformat(),
+        "hoy_iso": hoy().isoformat(),
         "f": datos,
         "tipos": TIPOS_VENTA,
-        "personas": Usuario.objects.filter(is_active=True).order_by("-es_dueno", "nombre"),
+        "personas": [
+            (str(pk), nombre)
+            for pk, nombre in Usuario.objects.filter(is_active=True)
+            .order_by("-es_dueno", "nombre")
+            .values_list("pk", "nombre")
+        ],
         "otros_dias": _puede_ver_otros_dias(request.user),
         # Solo se anula o corrige lo de hoy: un día cerrado no se toca.
         "puede_anular": request.user.tiene_permiso("anular_ventas") and dia == hoy(),

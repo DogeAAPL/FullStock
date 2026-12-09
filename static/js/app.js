@@ -42,8 +42,11 @@
       if (lista && !lista.children.length) lista.remove();
     }, 400);
   };
+  // Se van cuando la barra de tiempo termina; pasar el mouse la detiene.
   document.querySelectorAll(".mensajes li[data-se-va]").forEach(function (mensaje) {
-    setTimeout(function () { quitar(mensaje); }, 6000);
+    const barra = mensaje.querySelector(".barra-tiempo");
+    if (barra) barra.addEventListener("animationend", function () { quitar(mensaje); });
+    else setTimeout(function () { quitar(mensaje); }, 6000);
   });
   document.body.addEventListener("click", function (evento) {
     const boton = evento.target.closest(".cerrar-mensaje");
@@ -57,6 +60,14 @@
     const parametros = new URLSearchParams(new FormData(campo.form));
     for (const [clave, valor] of [...parametros]) if (!valor) parametros.delete(clave);
     window.location.search = parametros.toString();
+  });
+
+  // --- Resaltar los filtros que están en uso ------------------------------
+  document.body.addEventListener("input", function (evento) {
+    const filtro = evento.target.closest(".filtros .filtro");
+    if (filtro && !evento.target.hasAttribute("data-recargar")) {
+      filtro.classList.toggle("activo", Boolean(evento.target.value));
+    }
   });
 
   // --- Errores de red o del servidor -------------------------------------

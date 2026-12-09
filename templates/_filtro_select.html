@@ -1,0 +1,10 @@
+{% comment %}Lista desplegable de un filtro. Variables: id, nombre, etiqueta, icono, opciones [(valor, texto)], actual, vacio.{% endcomment %}
+<div class="filtro{% if actual %} activo{% endif %}">
+  <label for="{{ id }}">{{ etiqueta }}</label>
+  <div class="control">{% include "_icono.html" with nombre=icono %}
+    <select id="{{ id }}" name="{{ nombre }}">
+      {% if vacio %}<option value="">{{ vacio }}</option>{% endif %}
+      {% for valor, texto in opciones %}<option value="{{ valor }}"{% if actual == valor %} selected{% endif %}>{{ texto }}</option>{% endfor %}
+    </select>
+  </div>
+</div>

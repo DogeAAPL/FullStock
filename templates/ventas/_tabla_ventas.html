@@ -1,5 +1,5 @@
 {% load formato %}
-{% if filtrado %}<p class="resultado-filtro">{{ ventas|length }} venta{{ ventas|length|pluralize }} con estos filtros · {{ total_filtrado|pesos }} sin contar anuladas</p>{% endif %}
+{% include "_resultado_filtros.html" with cantidad=ventas|length sustantivo="venta" plural="ventas" extra=total_texto %}
 <table class="tabla">
     <thead><tr><th>Hora</th><th>Detalle</th><th class="num">Total</th><th>Fiado</th><th>Registró</th><th></th></tr></thead>
     <tbody>

@@ -11,16 +11,14 @@
 </div>
 <section class="tarjeta">
   <form class="filtros" hx-get="{% url 'pedidos:pendientes' %}" hx-target="#tabla-pendientes" hx-trigger="input changed delay:300ms, search" hx-push-url="true" hx-sync="this:replace">
-    <div class="filtro ancho"><label for="f-q">Producto</label>
-      <input id="f-q" type="search" name="q" value="{{ f.q }}" placeholder="Escribe parte del nombre…" autocomplete="off"></div>
-    <div class="filtro"><label for="f-proveedor">Proveedor</label>
-      <select id="f-proveedor" name="proveedor"><option value="">Todos</option>{% for pr in proveedores %}<option value="{{ pr.pk }}"{% if f.proveedor == pr.pk|stringformat:"d" %} selected{% endif %}>{{ pr.nombre }}</option>{% endfor %}</select></div>
-    <div class="filtro"><label for="f-quien">Lo pidió</label>
-      <select id="f-quien" name="quien"><option value="">Cualquiera</option>{% for u in personas %}<option value="{{ u.pk }}"{% if f.quien == u.pk|stringformat:"d" %} selected{% endif %}>{{ u.nombre }}</option>{% endfor %}</select></div>
-    <div class="filtro"><label for="f-espera">Esperando</label>
-      <select id="f-espera" name="espera">{% for v, t in esperas %}<option value="{{ v }}"{% if f.espera == v %} selected{% endif %}>{{ t }}</option>{% endfor %}</select></div>
-    <a class="limpiar" href="{% url 'pedidos:pendientes' %}">Limpiar filtros</a>
-  </form>
+  <div class="filtros-cabecera"><span>{% include "_icono.html" with nombre="filtro" %}Filtros</span><a class="limpiar" href="{% url 'pedidos:pendientes' %}">Limpiar</a></div>
+  <div class="filtros-campos">
+    {% include "_filtro_texto.html" with id="f-q" nombre="q" etiqueta="Producto" icono="buscar" actual=f.q ayuda="Escribe parte del nombre…" ancho=True %}
+    {% include "_filtro_select.html" with id="f-proveedor" nombre="proveedor" etiqueta="Proveedor" icono="camion" opciones=proveedores actual=f.proveedor vacio="Todos" %}
+    {% include "_filtro_select.html" with id="f-quien" nombre="quien" etiqueta="Lo pidió" icono="persona" opciones=personas actual=f.quien vacio="Cualquiera" %}
+    {% include "_filtro_select.html" with id="f-espera" nombre="espera" etiqueta="Esperando" icono="reloj" opciones=esperas actual=f.espera vacio="Cualquier tiempo" %}
+  </div>
+</form>
   <div id="tabla-pendientes">{% include "pedidos/_tabla_pendientes.html" %}</div>
 </section>
 {% endblock %}

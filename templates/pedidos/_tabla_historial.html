@@ -1,5 +1,5 @@
 {% load formato %}
-<p class="resultado-filtro">{{ total }} pedido{{ total|pluralize }}{% if filtrado %} con estos filtros{% endif %} · gasto {{ gasto|pesos }}{% if total > limite %} · se muestran los {{ limite }} más recientes{% endif %}</p>
+{% include "_resultado_filtros.html" with cantidad=total sustantivo="pedido" plural="pedidos" extra=gasto_texto %}
   <table class="tabla">
     <thead><tr><th>Producto</th><th>Proveedor</th><th>Pedido</th><th>Estado</th><th class="num">Pedido</th><th class="num">Llegó</th><th class="num">Gasto</th><th>Quién</th></tr></thead>
     <tbody>

@@ -11,19 +11,17 @@
 </div>
 <section class="tarjeta">
   <form class="filtros" hx-get="{% url 'ventas:hoy' %}" hx-target="#tabla-ventas" hx-trigger="input changed delay:300ms, search" hx-push-url="true" hx-sync="this:replace">
+  <div class="filtros-cabecera"><span>{% include "_icono.html" with nombre="filtro" %}Filtros</span><a class="limpiar" href="{% url 'ventas:hoy' %}">Limpiar</a></div>
+  <div class="filtros-campos">
     {% if otros_dias %}
-      <div class="filtro"><label for="f-dia">Día</label>
-        {# Cambiar de día recarga la página para actualizar el título y el resumen. #}
-        <input id="f-dia" type="date" name="dia" value="{{ dia|date:'Y-m-d' }}" max="{% now 'Y-m-d' %}" data-recargar></div>
+      {# Cambiar de día recarga la página para actualizar el título y el resumen. #}
+      {% include "_filtro_texto.html" with id="f-dia" nombre="dia" etiqueta="Día" icono="calendario" tipo="date" actual=dia_iso max=hoy_iso recargar=True neutro=True %}
     {% endif %}
-    <div class="filtro ancho"><label for="f-q">Producto</label>
-      <input id="f-q" type="search" name="q" value="{{ f.q }}" placeholder="Ventas que incluyan…" autocomplete="off"></div>
-    <div class="filtro"><label for="f-quien">Registró</label>
-      <select id="f-quien" name="quien"><option value="">Cualquiera</option>{% for u in personas %}<option value="{{ u.pk }}"{% if f.quien == u.pk|stringformat:"d" %} selected{% endif %}>{{ u.nombre }}</option>{% endfor %}</select></div>
-    <div class="filtro"><label for="f-tipo">Tipo</label>
-      <select id="f-tipo" name="tipo">{% for v, t in tipos %}<option value="{{ v }}"{% if f.tipo == v %} selected{% endif %}>{{ t }}</option>{% endfor %}</select></div>
-    <a class="limpiar" href="{% url 'ventas:hoy' %}">Limpiar filtros</a>
-  </form>
+    {% include "_filtro_texto.html" with id="f-q" nombre="q" etiqueta="Producto" icono="buscar" actual=f.q ayuda="Ventas que incluyan…" ancho=True %}
+    {% include "_filtro_select.html" with id="f-quien" nombre="quien" etiqueta="Registró" icono="persona" opciones=personas actual=f.quien vacio="Cualquiera" %}
+    {% include "_filtro_select.html" with id="f-tipo" nombre="tipo" etiqueta="Tipo" icono="billete" opciones=tipos actual=f.tipo vacio="Todas" %}
+  </div>
+</form>
   <div id="tabla-ventas">{% include "ventas/_tabla_ventas.html" %}</div>
 </section>
 {% endblock %}

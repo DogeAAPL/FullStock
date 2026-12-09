@@ -1,6 +1,5 @@
 {% load formato %}
-{% if filtrado %}<p class="resultado-filtro">{{ pedidos|length }} pedido{{ pedidos|length|pluralize }} con estos filtros · costo estimado {{ costo|pesos }}</p>
-{% else %}<p class="ayuda" style="margin-top: 0">Ordenados del más antiguo al más reciente · costo estimado {{ costo|pesos }}</p>{% endif %}
+{% include "_resultado_filtros.html" with cantidad=pedidos|length sustantivo="pedido" plural="pedidos" extra=costo_texto %}
   <table class="tabla">
     <thead><tr><th>Producto</th><th class="num">Cantidad</th><th>Proveedor</th><th>Fecha ↑</th><th class="num">Costo unit.</th><th>Por</th><th>Espera</th><th></th></tr></thead>
     <tbody>

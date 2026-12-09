@@ -12,6 +12,7 @@ from apps.nucleo.cantidades import Unidad, a_base
 from apps.nucleo.decoradores import requiere_permiso
 from apps.nucleo.dinero import leer_pesos
 from apps.nucleo.errores import ReglaNegocio
+from apps.nucleo.filtros import citado, filtros_activos, nombre_de
 from apps.nucleo.numeros import leer_numero
 from apps.pedidos.models import EstadoPedido, Pedido, Proveedor
 
@@ -39,13 +40,12 @@ def _productos_con_ultimo_conteo(texto: str):
 
 
 ESTADOS_INVENTARIO = (
-    ("", "Todos"),
     ("agotados", "Agotados o en negativo"),
     ("pendiente", "Con pedido pendiente"),
     ("sin_pedido", "Agotados sin pedido"),
     ("sin_conteo", "Nunca contados"),
 )
-ORDENES_INVENTARIO = (("", "Nombre"), ("existencia", "Menos inventario primero"))
+ORDENES_INVENTARIO = (("existencia", "Menos inventario primero"),)
 
 
 def _filtrar_inventario(productos, datos):
@@ -75,16 +75,28 @@ def lista(request):
     texto = datos.get("q", "")
     productos = _filtrar_inventario(_productos_con_ultimo_conteo(texto), datos)
     pagina = Paginator(productos, _POR_PAGINA).get_page(datos.get("pagina"))
-    filtrado = any(datos.get(c) for c in ("q", "estado", "proveedor", "unidad"))
+    chips = filtros_activos(
+        request,
+        {
+            "q": ("Nombre", citado),
+            "estado": ("Mostrar", dict(ESTADOS_INVENTARIO)),
+            "proveedor": ("Lo trae", nombre_de(Proveedor)),
+            "unidad": ("Por", dict(Unidad.choices)),
+            "orden": ("Orden", dict(ORDENES_INVENTARIO)),
+        },
+    )
     contexto = {
         "pagina": pagina,
         "q": texto,
         "f": datos,
-        "filtrado": filtrado,
+        "filtrado": bool(chips),
+        "chips": chips,
         "estados": ESTADOS_INVENTARIO,
         "ordenes": ORDENES_INVENTARIO,
         "unidades": Unidad.choices,
-        "proveedores": Proveedor.objects.order_by("nombre"),
+        "proveedores": [
+            (str(pk), nombre) for pk, nombre in Proveedor.objects.values_list("pk", "nombre")
+        ],
         "puede_crear": request.user.tiene_permiso("crear_productos"),
     }
     plantilla = (

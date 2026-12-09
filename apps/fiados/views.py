@@ -28,6 +28,7 @@ def lista(request):
         "q": texto,
         "todos": todos,
         "orden": orden,
+        "ordenes": [("nombre", "Por nombre"), ("antiguo", "Más tiempo sin movimiento")],
         "total": servicios.total_por_cobrar(),
         "limite": request.configuracion.limite_deuda,
         "form": ClienteForm(),

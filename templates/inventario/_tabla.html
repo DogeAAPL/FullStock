@@ -1,5 +1,5 @@
 {% load formato %}
-{% if filtrado %}<p class="resultado-filtro">{{ pagina.paginator.count }} producto{{ pagina.paginator.count|pluralize }} con estos filtros.</p>{% endif %}
+{% include "_resultado_filtros.html" with cantidad=pagina.paginator.count sustantivo="producto" plural="productos" %}
 <table class="tabla">
   <thead><tr><th>Producto</th><th class="num">Cantidad</th><th class="num">Precio</th><th>Pedido</th><th>Último conteo</th><th></th></tr></thead>
   <tbody>

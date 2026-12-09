@@ -14,9 +14,10 @@ from apps.catalogo import servicios as catalogo
 from apps.catalogo.models import Producto
 from apps.nucleo.cantidades import a_base, desde_base
 from apps.nucleo.decoradores import requiere_permiso
-from apps.nucleo.dinero import leer_pesos, subtotal
+from apps.nucleo.dinero import formatear_pesos, leer_pesos, subtotal
 from apps.nucleo.errores import ReglaNegocio
 from apps.nucleo.fechas import hoy
+from apps.nucleo.filtros import citado, filtros_activos, nombre_de
 from apps.nucleo.numeros import formatear_decimal, leer_numero
 from apps.nucleo.texto import normalizar
 from apps.usuarios.models import Usuario
@@ -28,9 +29,8 @@ from .models import EstadoPedido, Pedido, Proveedor
 # --- Pedidos ----------------------------------------------------------------
 
 
-ESPERAS = (("", "Cualquiera"), ("3", "Más de 3 días"), ("7", "Más de una semana"))
+ESPERAS = (("3", "Más de 3 días"), ("7", "Más de una semana"))
 ESTADOS_HISTORIAL = (
-    ("", "Todos"),
     ("recibido", "Recibidos"),
     ("faltante", "Llegó menos de lo pedido"),
     ("cancelado", "Cancelados"),
@@ -44,6 +44,17 @@ def _filtro_comun(pedidos, datos):
     if (proveedor := datos.get("proveedor", "")).isdigit():
         pedidos = pedidos.filter(proveedor_id=int(proveedor))
     return pedidos
+
+
+def _opciones(consulta) -> list[tuple[str, str]]:
+    return [
+        (str(pk), nombre) for pk, nombre in consulta.order_by("nombre").values_list("pk", "nombre")
+    ]
+
+
+def _fecha_legible(texto: str) -> str | None:
+    dia = _fecha(texto)
+    return f"{dia:%d/%m/%Y}" if dia else None
 
 
 def _fecha(texto: str):
@@ -67,15 +78,29 @@ def pendientes(request):
     contexto = {
         "pedidos": lista,
         "total_pendientes": servicios.pendientes().count(),
-        "costo": sum(subtotal(p.costo_unitario, p.cantidad, p.producto.unidad) for p in lista),
+        "costo_texto": "costo estimado "
+        + formatear_pesos(
+            sum(subtotal(p.costo_unitario, p.cantidad, p.producto.unidad) for p in lista)
+        ),
         "f": datos,
-        "filtrado": any(datos.get(c) for c in ("q", "proveedor", "quien", "espera")),
-        "proveedores": Proveedor.objects.filter(pedidos__estado=EstadoPedido.PENDIENTE)
-        .distinct()
-        .order_by("nombre"),
-        "personas": Usuario.objects.filter(pedidos_creados__estado=EstadoPedido.PENDIENTE)
-        .distinct()
-        .order_by("nombre"),
+        "chips": (
+            chips := filtros_activos(
+                request,
+                {
+                    "q": ("Producto", citado),
+                    "proveedor": ("Proveedor", nombre_de(Proveedor)),
+                    "quien": ("Lo pidió", nombre_de(Usuario)),
+                    "espera": ("Esperando", dict(ESPERAS)),
+                },
+            )
+        ),
+        "filtrado": bool(chips),
+        "proveedores": _opciones(
+            Proveedor.objects.filter(pedidos__estado=EstadoPedido.PENDIENTE).distinct()
+        ),
+        "personas": _opciones(
+            Usuario.objects.filter(pedidos_creados__estado=EstadoPedido.PENDIENTE).distinct()
+        ),
         "esperas": ESPERAS,
     }
     if request.headers.get("HX-Request"):
@@ -106,11 +131,28 @@ def historial(request):
     contexto = {
         "pedidos": pedidos[:_LIMITE_HISTORIAL],
         "total": total,
-        "gasto": gasto,
+        "gasto_texto": f"gasto {formatear_pesos(gasto)}"
+        + (
+            f" · se muestran los {_LIMITE_HISTORIAL} más recientes"
+            if total > _LIMITE_HISTORIAL
+            else ""
+        ),
         "limite": _LIMITE_HISTORIAL,
         "f": datos,
-        "filtrado": any(datos.get(c) for c in ("q", "proveedor", "estado", "desde", "hasta")),
-        "proveedores": Proveedor.objects.order_by("nombre"),
+        "chips": (
+            chips := filtros_activos(
+                request,
+                {
+                    "q": ("Producto", citado),
+                    "proveedor": ("Proveedor", nombre_de(Proveedor)),
+                    "estado": ("Estado", dict(ESTADOS_HISTORIAL)),
+                    "desde": ("Desde", _fecha_legible),
+                    "hasta": ("Hasta", _fecha_legible),
+                },
+            )
+        ),
+        "filtrado": bool(chips),
+        "proveedores": _opciones(Proveedor.objects.all()),
         "estados": ESTADOS_HISTORIAL,
     }
     if request.headers.get("HX-Request"):

@@ -12,18 +12,15 @@
 </div>
 <section class="tarjeta">
   <form class="filtros" hx-get="{% url 'inventario:lista' %}" hx-target="#tabla-inventario" hx-trigger="input changed delay:300ms, search" hx-push-url="true" hx-sync="this:replace">
-    <div class="filtro ancho"><label for="buscar">Buscar producto</label>
-      <input id="buscar" type="search" name="q" value="{{ q }}" placeholder="Escribe parte del nombre…" autocomplete="off"></div>
-    <div class="filtro"><label for="f-estado">Mostrar</label>
-      <select id="f-estado" name="estado">{% for v, t in estados %}<option value="{{ v }}"{% if f.estado == v %} selected{% endif %}>{{ t }}</option>{% endfor %}</select></div>
-    <div class="filtro"><label for="f-proveedor">Lo trae</label>
-      <select id="f-proveedor" name="proveedor"><option value="">Cualquier proveedor</option>{% for pr in proveedores %}<option value="{{ pr.pk }}"{% if f.proveedor == pr.pk|stringformat:"d" %} selected{% endif %}>{{ pr.nombre }}</option>{% endfor %}</select></div>
-    <div class="filtro"><label for="f-unidad">Se vende por</label>
-      <select id="f-unidad" name="unidad"><option value="">Cualquiera</option>{% for v, t in unidades %}<option value="{{ v }}"{% if f.unidad == v %} selected{% endif %}>{{ t }}</option>{% endfor %}</select></div>
-    <div class="filtro"><label for="f-orden">Ordenar por</label>
-      <select id="f-orden" name="orden">{% for v, t in ordenes %}<option value="{{ v }}"{% if f.orden == v %} selected{% endif %}>{{ t }}</option>{% endfor %}</select></div>
-    <a class="limpiar" href="{% url 'inventario:lista' %}">Limpiar filtros</a>
-  </form>
+  <div class="filtros-cabecera"><span>{% include "_icono.html" with nombre="filtro" %}Filtros</span><a class="limpiar" href="{% url 'inventario:lista' %}">Limpiar</a></div>
+  <div class="filtros-campos">
+    {% include "_filtro_texto.html" with id="buscar" nombre="q" etiqueta="Buscar producto" icono="buscar" actual=q ayuda="Escribe parte del nombre…" ancho=True %}
+    {% include "_filtro_select.html" with id="f-estado" nombre="estado" etiqueta="Mostrar" icono="estado" opciones=estados actual=f.estado vacio="Todos" %}
+    {% include "_filtro_select.html" with id="f-proveedor" nombre="proveedor" etiqueta="Lo trae" icono="camion" opciones=proveedores actual=f.proveedor vacio="Cualquier proveedor" %}
+    {% include "_filtro_select.html" with id="f-unidad" nombre="unidad" etiqueta="Se vende por" icono="balanza" opciones=unidades actual=f.unidad vacio="Cualquiera" %}
+    {% include "_filtro_select.html" with id="f-orden" nombre="orden" etiqueta="Ordenar por" icono="ordenar" opciones=ordenes actual=f.orden vacio="Nombre" %}
+  </div>
+</form>
   <p class="ayuda" style="margin-bottom: 10px">La cantidad es «según lo registrado»: lo que llegó menos lo que se vendió y se ajustó. No es un conteo físico.</p>
   <div id="tabla-inventario">{% include "inventario/_tabla.html" %}</div>
 </section>
