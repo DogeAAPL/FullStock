@@ -8,12 +8,12 @@ from django.views.decorators.http import require_GET
 
 from apps.catalogo import servicios as catalogo
 from apps.catalogo.models import Producto
-from apps.nucleo.cantidades import a_base
+from apps.nucleo.cantidades import Unidad, a_base
 from apps.nucleo.decoradores import requiere_permiso
 from apps.nucleo.dinero import leer_pesos
 from apps.nucleo.errores import ReglaNegocio
 from apps.nucleo.numeros import leer_numero
-from apps.pedidos.models import EstadoPedido, Pedido
+from apps.pedidos.models import EstadoPedido, Pedido, Proveedor
 
 from . import carga, servicios
 from .forms import CorregirForm, NuevoProductoForm
@@ -38,15 +38,53 @@ def _productos_con_ultimo_conteo(texto: str):
     )
 
 
+ESTADOS_INVENTARIO = (
+    ("", "Todos"),
+    ("agotados", "Agotados o en negativo"),
+    ("pendiente", "Con pedido pendiente"),
+    ("sin_pedido", "Agotados sin pedido"),
+    ("sin_conteo", "Nunca contados"),
+)
+ORDENES_INVENTARIO = (("", "Nombre"), ("existencia", "Menos inventario primero"))
+
+
+def _filtrar_inventario(productos, datos):
+    estado = datos.get("estado", "")
+    if estado == "agotados":
+        productos = productos.filter(existencia__lte=0)
+    elif estado == "pendiente":
+        productos = productos.filter(pedido_pendiente=True)
+    elif estado == "sin_pedido":
+        productos = productos.filter(existencia__lte=0, pedido_pendiente=False)
+    elif estado == "sin_conteo":
+        productos = productos.filter(ultimo_conteo__isnull=True)
+    if (proveedor := datos.get("proveedor", "")).isdigit():
+        productos = productos.filter(
+            Exists(Pedido.objects.filter(producto=OuterRef("pk"), proveedor_id=int(proveedor)))
+        )
+    if (unidad := datos.get("unidad", "")) in Unidad.values:
+        productos = productos.filter(unidad=unidad)
+    if datos.get("orden") == "existencia":
+        productos = productos.order_by("existencia", "nombre")
+    return productos
+
+
 @requiere_permiso("inventario")
 def lista(request):
-    texto = request.GET.get("q", "")
-    pagina = Paginator(_productos_con_ultimo_conteo(texto), _POR_PAGINA).get_page(
-        request.GET.get("pagina")
-    )
+    datos = request.GET
+    texto = datos.get("q", "")
+    productos = _filtrar_inventario(_productos_con_ultimo_conteo(texto), datos)
+    pagina = Paginator(productos, _POR_PAGINA).get_page(datos.get("pagina"))
+    filtrado = any(datos.get(c) for c in ("q", "estado", "proveedor", "unidad"))
     contexto = {
         "pagina": pagina,
         "q": texto,
+        "f": datos,
+        "filtrado": filtrado,
+        "estados": ESTADOS_INVENTARIO,
+        "ordenes": ORDENES_INVENTARIO,
+        "unidades": Unidad.choices,
+        "proveedores": Proveedor.objects.order_by("nombre"),
         "puede_crear": request.user.tiene_permiso("crear_productos"),
     }
     plantilla = (

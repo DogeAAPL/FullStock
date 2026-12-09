@@ -231,7 +231,17 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--p
   content: ""; width: 22px; height: 22px; border-radius: 50%; background: #b8862b; flex: none; margin-top: 2px;
 }
 .mensajes { list-style: none; margin: 0 0 18px; padding: 0; display: grid; gap: 8px; }
-.mensajes li { padding: 11px 16px; border-radius: 9px; background: var(--primario-suave); color: var(--titulo); }
+.mensajes li {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 9px 10px 9px 16px; border-radius: 9px; background: var(--primario-suave); color: var(--titulo);
+  transition: opacity .4s ease, transform .4s ease;
+}
+.mensajes li.saliendo { opacity: 0; transform: translateY(-6px); }
+.cerrar-mensaje {
+  background: none; border: 0; color: inherit; font-size: 20px; line-height: 1; cursor: pointer;
+  padding: 2px 8px; border-radius: 6px; opacity: .7;
+}
+.cerrar-mensaje:hover { opacity: 1; background: rgb(127 127 127 / 15%); }
 .mensajes li.success { background: var(--exito-suave); color: var(--exito); }
 .mensajes li.error { background: var(--peligro-suave); color: var(--peligro); }
 .fecha-hoy { background: var(--primario-suave); color: var(--titulo); border-radius: var(--radio-pildora); padding: 7px 16px; }
@@ -273,6 +283,15 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--p
   background: var(--aviso-fondo); border: 1.5px solid var(--aviso-borde); border-radius: var(--radio);
   padding: 12px 16px; margin-bottom: 18px;
 }
+
+/* --- Filtros de las listas ------------------------------------------- */
+.filtros { display: flex; flex-wrap: wrap; gap: 10px 12px; align-items: end; margin-bottom: 14px; }
+.filtros .filtro { display: flex; flex-direction: column; gap: 4px; flex: 1 1 150px; min-width: 130px; }
+.filtros .filtro.ancho { flex: 2 1 240px; }
+.filtros .filtro label { font-size: 13px; color: var(--texto-suave); margin: 0; }
+.filtros .filtro input, .filtros .filtro select { margin: 0; }
+.filtros .limpiar { align-self: center; white-space: nowrap; padding-bottom: 4px; font-size: 14px; }
+.resultado-filtro { font-size: 14px; color: var(--texto-suave); margin: -4px 0 10px; }
 
 /* --- Modal ------------------------------------------------------------- */
 dialog {

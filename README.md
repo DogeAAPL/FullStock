@@ -59,6 +59,7 @@ FullStock reemplaza los cuadernos con una página web sencilla que corre en el c
 | 📊 | **Estadísticas** | Ventas por día, productos que más venden y ventas por persona en 7, 30 o 90 días. |
 | 👥 | **Usuarios y permisos** | Cada persona entra con su PIN. El dueño activa o desactiva cada función por colaborador y todo queda registrado a nombre de quien lo hizo. |
 | ⚙️ | **Configuración** | Inactividad, bloqueo por intentos fallidos, ventas sin existencia, límite de deuda, respaldos y con cuántos días de anticipación se envía el pedido a los proveedores. |
+| 🔎 | **Filtros** | Inventario (agotados, con pedido, por proveedor y unidad), pedidos pendientes e historial (proveedor, estado, fechas), ventas de cualquier día (quién, contado o fiado, producto) y fiados por orden. |
 | 🌙 | **Modo oscuro** | Cada usuario elige claro, oscuro o igual que el computador. Funciona en pantallas pequeñas: el menú se reduce a íconos. |
 
 ## Capturas
@@ -179,7 +180,7 @@ Al registrar un pedido, el proveedor recibe de inmediato la lista completa de lo
 ## Pruebas y calidad
 
 ```bash
-uv run pytest                              # 270 pruebas
+uv run pytest                              # 279 pruebas
 uv run ruff check . && uv run ruff format --check .
 uv run python manage.py verificar_saldos   # existencias contra movimientos
 ```

@@ -1,0 +1,21 @@
+{% load formato %}
+<p class="resultado-filtro">{{ total }} pedido{{ total|pluralize }}{% if filtrado %} con estos filtros{% endif %} · gasto {{ gasto|pesos }}{% if total > limite %} · se muestran los {{ limite }} más recientes{% endif %}</p>
+  <table class="tabla">
+    <thead><tr><th>Producto</th><th>Proveedor</th><th>Pedido</th><th>Estado</th><th class="num">Pedido</th><th class="num">Llegó</th><th class="num">Gasto</th><th>Quién</th></tr></thead>
+    <tbody>
+      {% for p in pedidos %}
+        <tr>
+          <td>{{ p.producto.nombre }}</td>
+          <td>{{ p.proveedor.nombre }}</td>
+          <td>{{ p.fecha_pedido|date:"d/m" }}</td>
+          <td>{% if p.estado == "recibido" %}<span class="etiqueta-estado verde">Recibido {{ p.fecha_llegada|date:"d/m" }}</span>{% else %}<span class="etiqueta-estado peligro">Cancelado</span>{% endif %}</td>
+          <td class="num">{{ p.cantidad|cantidad:p.producto.unidad }}</td>
+          <td class="num">{% if p.cantidad_recibida is not None %}{{ p.cantidad_recibida|cantidad:p.producto.unidad }}{% if p.faltante %} <span class="etiqueta-estado amarilla">faltó {{ p.faltante|cantidad:p.producto.unidad }}</span>{% endif %}{% else %}—{% endif %}</td>
+          <td class="num">{{ p.gasto|pesos }}</td>
+          <td>{% if p.recibido_por %}{{ p.recibido_por.nombre }}{% else %}{{ p.cancelado_por.nombre }}{% endif %}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="8" class="vacio">{% if filtrado %}No hay pedidos con estos filtros.{% else %}Todavía no hay pedidos recibidos ni cancelados.{% endif %}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>

@@ -21,11 +21,13 @@ class ClienteForm(forms.Form):
 def lista(request):
     texto = request.GET.get("q", "")
     todos = request.GET.get("todos") == "1"
-    clientes = servicios.clientes_para_cobrar(texto, solo_con_deuda=not todos)
+    orden = request.GET.get("orden", "")
+    clientes = servicios.clientes_para_cobrar(texto, solo_con_deuda=not todos, orden=orden)
     contexto = {
         "clientes": clientes,
         "q": texto,
         "todos": todos,
+        "orden": orden,
         "total": servicios.total_por_cobrar(),
         "limite": request.configuracion.limite_deuda,
         "form": ClienteForm(),

@@ -33,6 +33,32 @@
     }
   });
 
+  // --- Mensajes: los de éxito se van solos; todos se pueden cerrar ------
+  const quitar = function (mensaje) {
+    mensaje.classList.add("saliendo");
+    setTimeout(function () {
+      const lista = mensaje.parentElement;
+      mensaje.remove();
+      if (lista && !lista.children.length) lista.remove();
+    }, 400);
+  };
+  document.querySelectorAll(".mensajes li[data-se-va]").forEach(function (mensaje) {
+    setTimeout(function () { quitar(mensaje); }, 6000);
+  });
+  document.body.addEventListener("click", function (evento) {
+    const boton = evento.target.closest(".cerrar-mensaje");
+    if (boton) quitar(boton.closest("li"));
+  });
+
+  // --- Filtros que cambian toda la página (p. ej. el día de las ventas) ---
+  document.body.addEventListener("change", function (evento) {
+    const campo = evento.target.closest("[data-recargar]");
+    if (!campo || !campo.form) return;
+    const parametros = new URLSearchParams(new FormData(campo.form));
+    for (const [clave, valor] of [...parametros]) if (!valor) parametros.delete(clave);
+    window.location.search = parametros.toString();
+  });
+
   // --- Errores de red o del servidor -------------------------------------
   document.body.addEventListener("htmx:responseError", function () {
     window.alert("No se pudo completar la acción. Intenta de nuevo.");

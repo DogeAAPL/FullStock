@@ -112,11 +112,12 @@ def pendientes_de(producto_id: int) -> QuerySet[Pedido]:
     return pendientes().filter(producto_id=producto_id)
 
 
-def historial(limite: int = 50) -> QuerySet[Pedido]:
+def historial() -> QuerySet[Pedido]:
+    """Pedidos recibidos o cancelados, del más reciente al más antiguo."""
     return (
         Pedido.objects.exclude(estado=EstadoPedido.PENDIENTE)
         .select_related("producto", "proveedor", "recibido_por", "cancelado_por")
-        .order_by("-id")[:limite]
+        .order_by("-id")
     )
 
 

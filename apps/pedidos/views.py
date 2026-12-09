@@ -1,7 +1,9 @@
 import contextlib
+from datetime import date, timedelta
 
 from django.conf import settings
 from django.contrib import messages
+from django.db.models import F, Q, Sum
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -17,6 +19,7 @@ from apps.nucleo.errores import ReglaNegocio
 from apps.nucleo.fechas import hoy
 from apps.nucleo.numeros import formatear_decimal, leer_numero
 from apps.nucleo.texto import normalizar
+from apps.usuarios.models import Usuario
 
 from . import correo, servicios
 from .forms import PedidoForm, ProveedorForm, RecibirForm
@@ -25,18 +28,94 @@ from .models import EstadoPedido, Pedido, Proveedor
 # --- Pedidos ----------------------------------------------------------------
 
 
+ESPERAS = (("", "Cualquiera"), ("3", "Más de 3 días"), ("7", "Más de una semana"))
+ESTADOS_HISTORIAL = (
+    ("", "Todos"),
+    ("recibido", "Recibidos"),
+    ("faltante", "Llegó menos de lo pedido"),
+    ("cancelado", "Cancelados"),
+)
+_LIMITE_HISTORIAL = 200
+
+
+def _filtro_comun(pedidos, datos):
+    if texto := normalizar(datos.get("q", "")):
+        pedidos = pedidos.filter(producto__nombre_normalizado__contains=texto)
+    if (proveedor := datos.get("proveedor", "")).isdigit():
+        pedidos = pedidos.filter(proveedor_id=int(proveedor))
+    return pedidos
+
+
+def _fecha(texto: str):
+    with contextlib.suppress(ValueError):
+        return date.fromisoformat(texto)
+    return None
+
+
 @requiere_permiso("pedidos")
 def pendientes(request):
-    lista = list(servicios.pendientes())
+    datos = request.GET
+    pedidos = _filtro_comun(servicios.pendientes(), datos)
+    if (quien := datos.get("quien", "")).isdigit():
+        pedidos = pedidos.filter(creado_por_id=int(quien))
     dia = hoy()
+    if (espera := datos.get("espera", "")).isdigit():
+        pedidos = pedidos.filter(fecha_pedido__lt=dia - timedelta(days=int(espera)))
+    lista = list(pedidos)
     for pedido in lista:
         pedido.dias_espera = (dia - pedido.fecha_pedido).days
-    return render(request, "pedidos/pendientes.html", {"pedidos": lista})
+    contexto = {
+        "pedidos": lista,
+        "total_pendientes": servicios.pendientes().count(),
+        "costo": sum(subtotal(p.costo_unitario, p.cantidad, p.producto.unidad) for p in lista),
+        "f": datos,
+        "filtrado": any(datos.get(c) for c in ("q", "proveedor", "quien", "espera")),
+        "proveedores": Proveedor.objects.filter(pedidos__estado=EstadoPedido.PENDIENTE)
+        .distinct()
+        .order_by("nombre"),
+        "personas": Usuario.objects.filter(pedidos_creados__estado=EstadoPedido.PENDIENTE)
+        .distinct()
+        .order_by("nombre"),
+        "esperas": ESPERAS,
+    }
+    if request.headers.get("HX-Request"):
+        return render(request, "pedidos/_tabla_pendientes.html", contexto)
+    return render(request, "pedidos/pendientes.html", contexto)
 
 
 @requiere_permiso("pedidos")
 def historial(request):
-    return render(request, "pedidos/historial.html", {"pedidos": servicios.historial()})
+    datos = request.GET
+    pedidos = _filtro_comun(servicios.historial(), datos)
+    estado = datos.get("estado", "")
+    if estado in (EstadoPedido.RECIBIDO, EstadoPedido.CANCELADO):
+        pedidos = pedidos.filter(estado=estado)
+    elif estado == "faltante":
+        pedidos = pedidos.filter(estado=EstadoPedido.RECIBIDO, cantidad_recibida__lt=F("cantidad"))
+    # Recibidos por fecha de llegada; cancelados por la fecha en que se pidieron.
+    if desde := _fecha(datos.get("desde", "")):
+        pedidos = pedidos.filter(
+            Q(fecha_llegada__gte=desde) | Q(fecha_llegada__isnull=True, fecha_pedido__gte=desde)
+        )
+    if hasta := _fecha(datos.get("hasta", "")):
+        pedidos = pedidos.filter(
+            Q(fecha_llegada__lte=hasta) | Q(fecha_llegada__isnull=True, fecha_pedido__lte=hasta)
+        )
+    total = pedidos.count()
+    gasto = pedidos.aggregate(t=Sum("gasto"))["t"] or 0
+    contexto = {
+        "pedidos": pedidos[:_LIMITE_HISTORIAL],
+        "total": total,
+        "gasto": gasto,
+        "limite": _LIMITE_HISTORIAL,
+        "f": datos,
+        "filtrado": any(datos.get(c) for c in ("q", "proveedor", "estado", "desde", "hasta")),
+        "proveedores": Proveedor.objects.order_by("nombre"),
+        "estados": ESTADOS_HISTORIAL,
+    }
+    if request.headers.get("HX-Request"):
+        return render(request, "pedidos/_tabla_historial.html", contexto)
+    return render(request, "pedidos/historial.html", contexto)
 
 
 def _producto_elegido(producto_id) -> Producto | None:

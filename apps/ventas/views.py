@@ -1,4 +1,5 @@
-from datetime import timedelta
+import contextlib
+from datetime import date, timedelta
 
 from django.contrib import messages
 from django.db.models import Count
@@ -18,6 +19,8 @@ from apps.nucleo.dinero import formatear_pesos, leer_pesos
 from apps.nucleo.errores import ReglaNegocio
 from apps.nucleo.fechas import hoy
 from apps.nucleo.numeros import leer_numero
+from apps.nucleo.texto import normalizar
+from apps.usuarios.models import Usuario
 
 from . import servicios
 from .carrito import Carrito
@@ -171,18 +174,59 @@ def _cliente_de_la_venta(request) -> int | None:
     raise ReglaNegocio("Elige o crea el cliente del fiado.")
 
 
+TIPOS_VENTA = (
+    ("", "Todas"),
+    ("contado", "De contado"),
+    ("fiado", "Fiadas"),
+    ("anuladas", "Anuladas"),
+)
+
+
+def _puede_ver_otros_dias(usuario) -> bool:
+    return usuario.tiene_permiso("cierre_dia") or usuario.tiene_permiso("estadisticas")
+
+
 @requiere_permiso("vender")
 def ventas_hoy(request):
+    """Ventas de un día (hoy por defecto) con filtros."""
+    datos = request.GET
     dia = hoy()
-    return render(
-        request,
-        "ventas/ventas_hoy.html",
-        {
-            "ventas": servicios.ventas_del_dia(dia),
-            "resumen": servicios.resumen_del_dia(dia),
-            "puede_anular": request.user.tiene_permiso("anular_ventas"),
-        },
-    )
+    if _puede_ver_otros_dias(request.user):
+        with contextlib.suppress(ValueError):
+            elegido = date.fromisoformat(datos.get("dia", ""))
+            if elegido <= dia:
+                dia = elegido
+    ventas = servicios.ventas_del_dia(dia)
+    if (quien := datos.get("quien", "")).isdigit():
+        ventas = ventas.filter(usuario_id=int(quien))
+    tipo = datos.get("tipo", "")
+    if tipo == "contado":
+        ventas = ventas.filter(es_fiado=False, anulada=False)
+    elif tipo == "fiado":
+        ventas = ventas.filter(es_fiado=True, anulada=False)
+    elif tipo == "anuladas":
+        ventas = ventas.filter(anulada=True)
+    if texto := normalizar(datos.get("q", "")):
+        ventas = ventas.filter(lineas__producto__nombre_normalizado__contains=texto).distinct()
+    lista = list(ventas)
+    filtrado = any(datos.get(c) for c in ("quien", "tipo", "q"))
+    contexto = {
+        "ventas": lista,
+        "dia": dia,
+        "es_hoy": dia == hoy(),
+        "resumen": servicios.resumen_del_dia(dia),
+        "filtrado": filtrado,
+        "total_filtrado": sum(v.total for v in lista if not v.anulada),
+        "f": datos,
+        "tipos": TIPOS_VENTA,
+        "personas": Usuario.objects.filter(is_active=True).order_by("-es_dueno", "nombre"),
+        "otros_dias": _puede_ver_otros_dias(request.user),
+        # Solo se anula o corrige lo de hoy: un día cerrado no se toca.
+        "puede_anular": request.user.tiene_permiso("anular_ventas") and dia == hoy(),
+    }
+    if request.headers.get("HX-Request"):
+        return render(request, "ventas/_tabla_ventas.html", contexto)
+    return render(request, "ventas/ventas_hoy.html", contexto)
 
 
 @requiere_permiso("anular_ventas")

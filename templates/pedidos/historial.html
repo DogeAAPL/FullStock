@@ -7,25 +7,17 @@
   <a class="boton secundario" href="{% url 'pedidos:pendientes' %}">← Pendientes</a>
 </div>
 <section class="tarjeta">
-  <p class="ayuda" style="margin-top: 0">Los 50 pedidos recibidos o cancelados más recientes.</p>
-  <table class="tabla">
-    <thead><tr><th>Producto</th><th>Proveedor</th><th>Pedido</th><th>Estado</th><th class="num">Pedido</th><th class="num">Llegó</th><th class="num">Gasto</th><th>Quién</th></tr></thead>
-    <tbody>
-      {% for p in pedidos %}
-        <tr>
-          <td>{{ p.producto.nombre }}</td>
-          <td>{{ p.proveedor.nombre }}</td>
-          <td>{{ p.fecha_pedido|date:"d/m" }}</td>
-          <td>{% if p.estado == "recibido" %}<span class="etiqueta-estado verde">Recibido {{ p.fecha_llegada|date:"d/m" }}</span>{% else %}<span class="etiqueta-estado peligro">Cancelado</span>{% endif %}</td>
-          <td class="num">{{ p.cantidad|cantidad:p.producto.unidad }}</td>
-          <td class="num">{% if p.cantidad_recibida is not None %}{{ p.cantidad_recibida|cantidad:p.producto.unidad }}{% if p.faltante %} <span class="etiqueta-estado amarilla">faltó {{ p.faltante|cantidad:p.producto.unidad }}</span>{% endif %}{% else %}—{% endif %}</td>
-          <td class="num">{{ p.gasto|pesos }}</td>
-          <td>{% if p.recibido_por %}{{ p.recibido_por.nombre }}{% else %}{{ p.cancelado_por.nombre }}{% endif %}</td>
-        </tr>
-      {% empty %}
-        <tr><td colspan="8" class="vacio">Todavía no hay pedidos recibidos ni cancelados.</td></tr>
-      {% endfor %}
-    </tbody>
-  </table>
+  <form class="filtros" hx-get="{% url 'pedidos:historial' %}" hx-target="#tabla-historial" hx-trigger="input changed delay:300ms, search" hx-push-url="true" hx-sync="this:replace">
+    <div class="filtro ancho"><label for="f-q">Producto</label>
+      <input id="f-q" type="search" name="q" value="{{ f.q }}" placeholder="Escribe parte del nombre…" autocomplete="off"></div>
+    <div class="filtro"><label for="f-proveedor">Proveedor</label>
+      <select id="f-proveedor" name="proveedor"><option value="">Todos</option>{% for pr in proveedores %}<option value="{{ pr.pk }}"{% if f.proveedor == pr.pk|stringformat:"d" %} selected{% endif %}>{{ pr.nombre }}</option>{% endfor %}</select></div>
+    <div class="filtro"><label for="f-estado">Estado</label>
+      <select id="f-estado" name="estado">{% for v, t in estados %}<option value="{{ v }}"{% if f.estado == v %} selected{% endif %}>{{ t }}</option>{% endfor %}</select></div>
+    <div class="filtro"><label for="f-desde">Desde</label><input id="f-desde" type="date" name="desde" value="{{ f.desde }}"></div>
+    <div class="filtro"><label for="f-hasta">Hasta</label><input id="f-hasta" type="date" name="hasta" value="{{ f.hasta }}"></div>
+    <a class="limpiar" href="{% url 'pedidos:historial' %}">Limpiar filtros</a>
+  </form>
+  <div id="tabla-historial">{% include "pedidos/_tabla_historial.html" %}</div>
 </section>
 {% endblock %}

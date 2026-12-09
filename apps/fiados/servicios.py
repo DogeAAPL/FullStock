@@ -80,7 +80,16 @@ def actualizar_cliente(por, cliente: Cliente, *, nombre: str, telefono: str) -> 
     return cliente
 
 
-def clientes_para_cobrar(texto: str = "", solo_con_deuda: bool = True) -> QuerySet[Cliente]:
+ORDENES_CLIENTES = {
+    "": ("-saldo", "nombre"),
+    "nombre": ("nombre_normalizado",),
+    "antiguo": (F("ultimo_movimiento").asc(nulls_first=True), "nombre"),
+}
+
+
+def clientes_para_cobrar(
+    texto: str = "", solo_con_deuda: bool = True, orden: str = ""
+) -> QuerySet[Cliente]:
     ultimo = (
         MovimientoFiado.objects.filter(cliente=OuterRef("pk"))
         .order_by("-fecha")
@@ -91,7 +100,7 @@ def clientes_para_cobrar(texto: str = "", solo_con_deuda: bool = True) -> QueryS
         consulta = consulta.filter(saldo__gt=0)
     if texto := normalizar(texto or ""):
         consulta = consulta.filter(nombre_normalizado__contains=texto)
-    return consulta.order_by("-saldo", "nombre")
+    return consulta.order_by(*ORDENES_CLIENTES.get(orden, ORDENES_CLIENTES[""]))
 
 
 def total_por_cobrar() -> int:

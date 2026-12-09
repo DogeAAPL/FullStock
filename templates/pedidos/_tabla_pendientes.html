@@ -1,0 +1,25 @@
+{% load formato %}
+{% if filtrado %}<p class="resultado-filtro">{{ pedidos|length }} pedido{{ pedidos|length|pluralize }} con estos filtros · costo estimado {{ costo|pesos }}</p>
+{% else %}<p class="ayuda" style="margin-top: 0">Ordenados del más antiguo al más reciente · costo estimado {{ costo|pesos }}</p>{% endif %}
+  <table class="tabla">
+    <thead><tr><th>Producto</th><th class="num">Cantidad</th><th>Proveedor</th><th>Fecha ↑</th><th class="num">Costo unit.</th><th>Por</th><th>Espera</th><th></th></tr></thead>
+    <tbody>
+      {% for p in pedidos %}
+        <tr>
+          <td>{{ p.producto.nombre }}</td>
+          <td class="num">{{ p.cantidad|cantidad:p.producto.unidad }}</td>
+          <td>{{ p.proveedor.nombre }}</td>
+          <td>{{ p.fecha_pedido|date:"d/m" }}</td>
+          <td class="num">{{ p.costo_unitario|pesos }}</td>
+          <td>{{ p.creado_por.nombre }}</td>
+          <td>{{ p.dias_espera }} día{{ p.dias_espera|pluralize }}</td>
+          <td class="num" style="white-space: nowrap">
+            <a class="boton chico" href="{% url 'pedidos:recibir' p.pk %}">Recibir</a>
+            <button type="button" class="enlace peligro" style="margin-left: 10px" hx-get="{% url 'pedidos:cancelar' p.pk %}" hx-target="#modal-contenido">Cancelar</button>
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="8" class="vacio">{% if filtrado %}No hay pedidos pendientes con estos filtros.{% else %}No hay pedidos por llegar.{% endif %}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
