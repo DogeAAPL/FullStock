@@ -1,0 +1,18 @@
+{% comment %}Avisos de Django. Una sola plantilla para toda la app.
+flotantes=True (pantallas internas): arriba a la derecha y los de éxito se cierran solos.
+Sin flotantes (pantallas de entrada): fijos sobre el formulario, se quedan hasta cerrarlos,
+para que quien vuelve al computador alcance a leer, p. ej., «La sesión se cerró por inactividad».{% endcomment %}
+{% if messages %}
+  <ul class="mensajes{% if not flotantes %} en-linea{% endif %}" role="status">
+    {% for m in messages %}
+      {% with se_va=flotantes %}
+      <li class="mensaje {{ m.tags }}"{% if se_va and m.level != DEFAULT_MESSAGE_LEVELS.ERROR %} data-se-va{% endif %}>
+        <span class="mensaje-icono">{% if m.level == DEFAULT_MESSAGE_LEVELS.SUCCESS %}{% include "_icono.html" with nombre="check" %}{% elif m.level >= DEFAULT_MESSAGE_LEVELS.WARNING %}{% include "_icono.html" with nombre="alerta" %}{% else %}{% include "_icono.html" with nombre="info" %}{% endif %}</span>
+        <span class="mensaje-texto">{{ m }}</span>
+        <button type="button" class="cerrar-mensaje" aria-label="Cerrar mensaje" title="Cerrar">{% include "_icono.html" with nombre="cerrar" %}</button>
+        {% if se_va and m.level != DEFAULT_MESSAGE_LEVELS.ERROR %}<span class="barra-tiempo" aria-hidden="true"></span>{% endif %}
+      </li>
+      {% endwith %}
+    {% endfor %}
+  </ul>
+{% endif %}

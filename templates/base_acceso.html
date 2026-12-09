@@ -6,6 +6,7 @@
   <title>{% block titulo %}Entrar{% endblock %} · FullStock</title>
   <link rel="icon" href="{% static 'img/logo.svg' %}" type="image/svg+xml">
   <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  <script src="{% static 'js/app.js' %}" defer></script>
 </head>
 <body>
 <div class="acceso">
@@ -18,11 +19,7 @@
   </div>
   <div class="acceso-formulario">
     <div class="caja">
-      {% if messages %}
-        <ul class="mensajes" role="status">
-          {% for m in messages %}<li class="{{ m.tags }}">{{ m }}</li>{% endfor %}
-        </ul>
-      {% endif %}
+      {% include "_mensajes.html" %}
       {% block contenido %}{% endblock %}
       {% if user.is_authenticated %}
         <div class="sesion-activa">

@@ -198,7 +198,7 @@ Al registrar un pedido, el proveedor recibe de inmediato la lista completa de lo
 ## Pruebas y calidad
 
 ```bash
-uv run pytest                              # 280 pruebas
+uv run pytest                              # 284 pruebas
 uv run ruff check . && uv run ruff format --check .
 uv run python manage.py verificar_saldos   # existencias contra movimientos
 ```
@@ -211,6 +211,7 @@ La [integración continua](.github/workflows/ci.yml) corre todas las pruebas en 
 - Que las pantallas principales no hagan consultas de más a la base de datos.
 - El correo a proveedores: envío al pedir, cola, reintentos, que el recordatorio no repita lo ya enviado y que una falla de red no impida entrar ni guardar.
 - Los filtros de cada lista y sus etiquetas, y que los avisos de éxito se cierren solos y los de error no.
+- Que el aviso de cierre por inactividad se vea en la pantalla de entrada y que todas las pantallas usen la misma plantilla de avisos.
 - Que los datos de demostración cuadren: inventario, deudas dentro del límite, pedidos y cierres.
 - Que ninguna pantalla muestre texto de más en el título de la pestaña ni código de plantilla.
 - Que «Cerrar sesión» esté en todas las pantallas y se pueda pulsar en cualquier tamaño de pantalla.

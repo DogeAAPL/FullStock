@@ -64,18 +64,7 @@
   </aside>
 
   <main class="contenido">
-    {% if messages %}
-      <ul class="mensajes" role="status">
-        {% for m in messages %}
-          <li class="mensaje {{ m.tags }}"{% if m.level != DEFAULT_MESSAGE_LEVELS.ERROR %} data-se-va{% endif %}>
-            <span class="mensaje-icono">{% if m.level == DEFAULT_MESSAGE_LEVELS.SUCCESS %}{% include "_icono.html" with nombre="check" %}{% elif m.level >= DEFAULT_MESSAGE_LEVELS.WARNING %}{% include "_icono.html" with nombre="alerta" %}{% else %}{% include "_icono.html" with nombre="info" %}{% endif %}</span>
-            <span class="mensaje-texto">{{ m }}</span>
-            <button type="button" class="cerrar-mensaje" aria-label="Cerrar mensaje" title="Cerrar">{% include "_icono.html" with nombre="cerrar" %}</button>
-            {% if m.level != DEFAULT_MESSAGE_LEVELS.ERROR %}<span class="barra-tiempo" aria-hidden="true"></span>{% endif %}
-          </li>
-        {% endfor %}
-      </ul>
-    {% endif %}
+    {% include "_mensajes.html" with flotantes=True %}
     {% block contenido %}{% endblock %}
   </main>
 </div>
