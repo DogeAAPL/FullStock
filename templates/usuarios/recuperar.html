@@ -13,4 +13,19 @@
   <button type="submit" class="boton ancho">Cambiar PIN</button>
   <p style="margin-top: 14px"><a href="{% url 'usuarios:login' %}">Volver a iniciar sesión</a></p>
 </form>
+{% if modo_demo %}
+  <div class="demo">
+    <strong>Versión de demostración</strong>
+    <p class="ayuda">Usuario del dueño: <code>jeancarlo</code> · Clave: <code>{{ clave_demo }}</code></p>
+    <button type="button" class="enlace" id="usar-clave-demo">Usar estos datos</button>
+    <p class="ayuda" style="margin-bottom: 0">Escribe un PIN nuevo y pulsa «Cambiar PIN»: verás la pantalla de la clave nueva, la misma que aparece al crear el dueño por primera vez. La demo vuelve a PIN 1234 y a esta clave cada vez que arranca.</p>
+  </div>
+  <script>
+    document.getElementById("usar-clave-demo").addEventListener("click", function () {
+      document.getElementById("id_usuario").value = "jeancarlo";
+      document.getElementById("id_clave").value = "{{ clave_demo }}";
+      document.getElementById("id_pin").focus();
+    });
+  </script>
+{% endif %}
 {% endblock %}

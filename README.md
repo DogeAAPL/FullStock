@@ -101,6 +101,8 @@ FullStock reemplaza los cuadernos con una página web sencilla que corre en el c
 | `marta` | `5678` | Colaboradora: vende, hace pedidos, fía y recibe abonos |
 | `andres` | `9012` | Colaborador que solo puede vender |
 
+Clave de recuperación del dueño en la demo: `DEMO-2026-FULL-STCK`. Sirve para probar «¿Olvidó su PIN?» y ver la pantalla de la clave nueva, la misma que aparece al crear el dueño por primera vez. Cada vez que la demo arranca, el dueño vuelve a PIN `1234` y a esta clave. Fuera de la demo la clave es al azar, se muestra una sola vez y se guarda cifrada.
+
 **Qué datos trae.** La demo simula 45 días de una tienda de barrio con las mismas reglas de la aplicación, así que todo cuadra entre sí:
 
 - 35 productos con precios de Colombia, de pan y huevos a granos, gaseosas y aseo.
@@ -198,7 +200,7 @@ Al registrar un pedido, el proveedor recibe de inmediato la lista completa de lo
 ## Pruebas y calidad
 
 ```bash
-uv run pytest                              # 291 pruebas
+uv run pytest                              # 295 pruebas
 uv run ruff check . && uv run ruff format --check .
 uv run python manage.py verificar_saldos   # existencias contra movimientos
 ```

@@ -2,6 +2,8 @@ from dataclasses import dataclass
 
 from django.conf import settings
 
+from apps.usuarios.servicios import CLAVE_DEMO
+
 
 @dataclass(frozen=True)
 class ItemMenu:
@@ -58,7 +60,11 @@ _MENU_DUENO = (
 def navegacion(request) -> dict:
     usuario = getattr(request, "user", None)
     if usuario is None or not usuario.is_authenticated:
-        return {"tienda_nombre": settings.TIENDA_NOMBRE, "modo_demo": settings.DEMO}
+        return {
+            "tienda_nombre": settings.TIENDA_NOMBRE,
+            "modo_demo": settings.DEMO,
+            "clave_demo": CLAVE_DEMO if settings.DEMO else "",
+        }
     match = getattr(request, "resolver_match", None)
     vista = match.view_name if match else ""
 

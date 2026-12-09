@@ -23,6 +23,8 @@
         <tr><td>andres</td><td>9012</td><td>Solo vende</td><td><button type="button" class="enlace" data-usuario="andres" data-pin="9012">Usar</button></td></tr>
       </tbody>
     </table>
+    <p class="clave-demo">Clave de recuperación del dueño: <code>{{ clave_demo }}</code>
+      <a href="{% url 'usuarios:recuperar' %}">Probar «¿Olvidó su PIN?»</a></p>
   </div>
   <script>
     document.querySelectorAll("[data-usuario]").forEach(function (boton) {

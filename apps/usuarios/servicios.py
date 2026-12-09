@@ -5,6 +5,7 @@ import secrets
 from collections.abc import Iterable
 from datetime import timedelta
 
+from django.conf import settings
 from django.contrib.auth.hashers import check_password, make_password
 from django.contrib.auth.models import Permission
 from django.db import transaction
@@ -70,6 +71,25 @@ def _asignar_clave_nueva(usuario: Usuario) -> str:
 
 
 # --- Alta de usuarios -------------------------------------------------------
+
+
+# Solo para la versión de demostración: una clave de recuperación conocida para
+# poder mostrar el flujo de «¿Olvidó su PIN?». Nunca se usa fuera de la demo.
+CLAVE_DEMO = "DEMO-2026-FULL-STCK"
+
+
+def fijar_acceso_demo(usuario: str, pin: str, clave: str = CLAVE_DEMO) -> Usuario:
+    """Deja al dueño de la demo con un PIN y una clave conocidos, sin bloqueo."""
+    if not settings.DEMO:
+        raise ReglaNegocio("Solo disponible en la versión de demostración.")
+    dueno = Usuario.objects.get(usuario=usuario, es_dueno=True)
+    dueno.set_password(pin)
+    dueno.clave_recuperacion = make_password(_normalizar_clave(clave))
+    dueno.intentos_fallidos = 0
+    dueno.bloqueado_hasta = None
+    dueno.is_active = True
+    dueno.save()
+    return dueno
 
 
 def hay_usuarios() -> bool:

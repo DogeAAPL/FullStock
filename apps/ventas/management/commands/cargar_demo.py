@@ -306,12 +306,23 @@ class Command(BaseCommand):
         if usuarios.hay_usuarios():
             motivo = "se pidió reiniciar" if opciones["reiniciar"] else self._motivo_para_recargar()
             if not motivo:
+                self._acceso_conocido()
                 self.stdout.write("Los datos de demostración ya están cargados.")
                 return
             self._borrar_todo(motivo)
         with transaction.atomic():
             Simulacion(dias=opciones["dias"], escribir=self.stdout.write).correr()
+        self._acceso_conocido()
         self.stdout.write(self.style.SUCCESS("Datos de demostración listos."))
+
+    def _acceso_conocido(self) -> None:
+        """En la demo, el dueño vuelve a PIN 1234 y a la clave de recuperación conocida.
+
+        Así quien pruebe «¿Olvidó su PIN?» no deja la demo inservible para los demás:
+        al siguiente arranque todo vuelve a como está publicado.
+        """
+        if settings.DEMO:
+            usuarios.fijar_acceso_demo("jeancarlo", "1234")
 
     def _motivo_para_recargar(self) -> str:
         if not settings.DEMO or connection.vendor != "postgresql":

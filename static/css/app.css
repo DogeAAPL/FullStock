@@ -431,6 +431,8 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--p
   .selector-tema { grid-template-columns: 1fr; }
 }
 
+.clave-demo { margin: 12px 0 0; font-size: 14px; display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; }
+
 /* --- Modal ------------------------------------------------------------- */
 dialog {
   background: var(--superficie); color: var(--texto);
