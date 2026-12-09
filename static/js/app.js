@@ -18,6 +18,21 @@
     });
   }
 
+  // --- Ventanas de ayuda escritas en la página ---------------------------
+  // Un botón con data-abrir-modal="id" abre el <dialog> con ese id.
+  document.body.addEventListener("click", function (evento) {
+    const boton = evento.target.closest("[data-abrir-modal]");
+    if (boton) {
+      const dialogo = document.getElementById(boton.dataset.abrirModal);
+      if (dialogo && !dialogo.open) dialogo.showModal();
+      return;
+    }
+    const dialogo = evento.target.closest("dialog:not(#modal)");
+    if (dialogo && (evento.target.closest("[data-cerrar-modal]") || evento.target === dialogo)) {
+      dialogo.close();
+    }
+  });
+
   // --- Errores de red o del servidor -------------------------------------
   document.body.addEventListener("htmx:responseError", function () {
     window.alert("No se pudo completar la acción. Intenta de nuevo.");

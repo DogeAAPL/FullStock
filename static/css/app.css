@@ -282,6 +282,21 @@ dialog {
 }
 dialog::backdrop { background: rgb(20 20 22 / 50%); }
 dialog h2 { font-size: 22px; }
+dialog.dialogo-ancho { width: min(720px, 94vw); max-height: 94vh; overflow-y: auto; padding: 24px 30px; }
+dialog.dialogo-ancho h2:focus { outline: none; }
+dialog.dialogo-ancho p { margin: 8px 0; }
+dialog.dialogo-ancho .tabla td, dialog.dialogo-ancho .tabla th { padding-top: 7px; padding-bottom: 7px; }
+dialog.dialogo-ancho .hoja-ejemplo td { padding: 4px 10px; }
+/* Ejemplo de hoja de cálculo en la ayuda de carga */
+.hoja-ejemplo { border-collapse: collapse; width: 100%; font-size: 14px; }
+.hoja-ejemplo th, .hoja-ejemplo td { border: 1px solid var(--borde); padding: 6px 10px; }
+.hoja-ejemplo thead th, .hoja-ejemplo tbody th {
+  background: var(--neutro-suave); color: var(--texto-suave); font-weight: 500; text-align: center; font-size: 12px;
+}
+.hoja-ejemplo tbody th { width: 34px; }
+.hoja-ejemplo .titulos td { background: var(--primario-suave); color: var(--primario-texto); font-weight: 600; }
+.pasos-carga { padding-left: 20px; margin: 14px 0 6px; line-height: 1.45; }
+.pasos-carga li { margin-bottom: 4px; }
 .acciones-modal { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 18px; }
 /* En los modales la opción de salir es neutra, para que la acción principal resalte. */
 .acciones-modal .boton.secundario { border-color: var(--borde); color: var(--texto); }

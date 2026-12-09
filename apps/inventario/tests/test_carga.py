@@ -76,3 +76,9 @@ def test_formato_de_ejemplo_es_valido(cliente_web, dueno):
     # El propio formato de ejemplo pasa la revisión.
     revision = carga.revisar(SimpleUploadedFile("formato.xlsx", respuesta.content))
     assert len(revision.crear) == 3 and not revision.errores
+
+
+def test_pantalla_de_carga_explica_el_formato(cliente_web, dueno):
+    pagina = cliente_web(dueno).get(reverse("inventario:cargar")).content.decode()
+    assert 'data-abrir-modal="ayuda-carga"' in pagina
+    assert 'id="ayuda-carga"' in pagina and "Todavía no se crea nada" in pagina
