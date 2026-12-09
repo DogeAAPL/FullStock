@@ -198,7 +198,7 @@ Al registrar un pedido, el proveedor recibe de inmediato la lista completa de lo
 ## Pruebas y calidad
 
 ```bash
-uv run pytest                              # 287 pruebas
+uv run pytest                              # 291 pruebas
 uv run ruff check . && uv run ruff format --check .
 uv run python manage.py verificar_saldos   # existencias contra movimientos
 ```

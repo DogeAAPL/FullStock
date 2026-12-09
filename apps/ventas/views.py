@@ -176,7 +176,6 @@ def _cliente_de_la_venta(request) -> int | None:
 
 
 TIPOS_VENTA = (
-    ("", "Todas"),
     ("contado", "De contado"),
     ("fiado", "Fiadas"),
     ("anuladas", "Anuladas"),

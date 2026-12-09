@@ -214,3 +214,15 @@ def test_mensajes_de_exito_se_van_y_los_errores_se_quedan(rf, dueno):
     error = html[html.index('<li class="mensaje error"') : html.index("No se pudo guardar.")]
     assert "data-se-va" in exito and "data-se-va" not in error
     assert html.count('class="cerrar-mensaje"') == 2
+
+
+@pytest.mark.parametrize(
+    "nombre", ["inventario:lista", "pedidos:pendientes", "pedidos:historial", "ventas:hoy"]
+)
+def test_ninguna_opcion_de_filtro_se_repite(cliente_web, dueno, nombre):
+    import re
+
+    html = _html(cliente_web(dueno), nombre)
+    for select in re.findall(r"<select[^>]*>(.*?)</select>", html, re.S):
+        opciones = re.findall(r"<option[^>]*>([^<]*)</option>", select)
+        assert len(opciones) == len(set(opciones)), opciones
