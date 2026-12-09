@@ -10,7 +10,6 @@ LIMITES = {
     "minutos_inactividad": (2, 120),
     "intentos_pin": (3, 10),
     "minutos_bloqueo": (5, 60),
-    "horas_respaldo": (1, 24),
     "dias_aviso_proveedor": (0, 7),
 }
 
@@ -57,12 +56,6 @@ class Configuracion(models.Model):
         blank=True,
         help_text="Déjalo vacío para no tener límite.",
     )
-    horas_respaldo = models.PositiveSmallIntegerField(
-        "Frecuencia del respaldo automático (horas)",
-        default=4,
-        validators=_rango("horas_respaldo"),
-    )
-    carpeta_usb = models.CharField("Carpeta de respaldo en USB", max_length=260, blank=True)
     enviar_al_pedir = models.BooleanField(
         "Enviar el pedido al proveedor apenas se registre",
         default=True,

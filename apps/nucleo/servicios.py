@@ -10,8 +10,6 @@ CAMPOS_CONFIGURACION = (
     "minutos_bloqueo",
     "vender_sin_existencia",
     "limite_deuda",
-    "horas_respaldo",
-    "carpeta_usb",
     "enviar_al_pedir",
     "dias_aviso_proveedor",
 )

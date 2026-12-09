@@ -70,6 +70,19 @@
     }
   });
 
+  // --- Avisar si un formulario tiene cambios sin guardar ------------------
+  document.querySelectorAll("form[data-avisar-cambios]").forEach(function (form) {
+    const barra = form.querySelector(".barra-guardar");
+    const estado = barra && barra.querySelector(".estado-cambios");
+    if (!barra || !estado) return;
+    const inicial = new URLSearchParams(new FormData(form)).toString();
+    form.addEventListener("input", function () {
+      const cambio = new URLSearchParams(new FormData(form)).toString() !== inicial;
+      barra.classList.toggle("con-cambios", cambio);
+      estado.textContent = cambio ? estado.dataset.conCambios : estado.dataset.sinCambios;
+    });
+  });
+
   // --- Errores de red o del servidor -------------------------------------
   document.body.addEventListener("htmx:responseError", function () {
     window.alert("No se pudo completar la acción. Intenta de nuevo.");

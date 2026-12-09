@@ -1,8 +1,8 @@
 """Catálogo único de funciones que el dueño puede activar o desactivar por colaborador.
 
 Si cambia un permiso, se cambia aquí y en ningún otro lugar. Las funciones que
-no aparecen aquí (usuarios, panel de permisos, configuración, restaurar
-respaldos) son exclusivas del dueño y se protegen con
+no aparecen aquí (usuarios, panel de permisos y configuración) son
+exclusivas del dueño y se protegen con
 `apps.nucleo.decoradores.solo_dueno`.
 
 Este módulo no importa nada de Django para que los modelos puedan usarlo.

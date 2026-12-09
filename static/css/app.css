@@ -363,6 +363,74 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--p
 .chip.limpiar-todo { background: none; border-color: var(--borde); color: var(--texto-suave); padding-right: 12px; }
 .chip.limpiar-todo:hover { border-color: var(--primario); color: var(--primario-texto); }
 
+/* --- Panel de configuración ------------------------------------------ */
+.subtitulo { margin: 4px 0 0; color: var(--texto-suave); }
+.panel-ajustes { display: grid; gap: 20px; max-width: 880px; }
+.seccion-ajustes { max-width: 880px; padding-bottom: 8px; }
+.seccion-ajustes > header { display: flex; gap: 14px; align-items: flex-start; margin-bottom: 6px; }
+.seccion-ajustes > header h2 { margin: 2px 0 2px; }
+.seccion-ajustes > header p { margin: 0; color: var(--texto-suave); font-size: 14px; }
+.insignia {
+  flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 11px;
+  background: var(--primario-suave); color: var(--primario-texto);
+}
+.insignia svg { width: 21px; height: 21px; }
+.ajuste {
+  display: flex; justify-content: space-between; align-items: center; gap: 24px;
+  padding: 16px 0; border-top: 1px solid var(--borde);
+}
+.seccion-ajustes > header + .ajuste { border-top: 0; }
+.ajuste-texto { flex: 1; min-width: 0; }
+.ajuste-texto label { font-weight: 600; color: var(--titulo); margin: 0; }
+.ajuste-texto p { margin: 3px 0 0; font-size: 14px; color: var(--texto-suave); }
+.ajuste.con-error .ajuste-texto label { color: var(--peligro); }
+.ajuste-control { flex: none; }
+.con-unidad {
+  display: flex; align-items: center; border: 1.5px solid var(--borde); border-radius: var(--radio);
+  background: var(--superficie); overflow: hidden; width: 190px;
+}
+.con-unidad:focus-within { border-color: var(--primario); }
+.con-unidad input { border: 0 !important; margin: 0; text-align: right; min-width: 0; background: transparent; }
+.con-unidad span {
+  padding: 0 12px; color: var(--texto-suave); font-size: 14px; white-space: nowrap; align-self: stretch;
+  display: flex; align-items: center; background: var(--neutro-suave);
+}
+.con-unidad.prefijo input { text-align: left; }
+.estado-servicio {
+  display: flex; align-items: center; gap: 12px; margin: 8px 0 14px; padding: 14px 16px; border-radius: 12px;
+  background: var(--aviso-fondo); border: 1px solid var(--aviso-borde);
+}
+.estado-servicio.activo { background: var(--exito-suave); border-color: transparent; }
+.estado-servicio > div { flex: 1; display: grid; gap: 2px; }
+.estado-servicio span:not(.punto):not(.etiqueta-estado) { font-size: 14px; color: var(--texto-suave); }
+.estado-servicio .punto { width: 10px; height: 10px; border-radius: 50%; background: var(--aviso-texto); flex: none; }
+.estado-servicio.activo .punto { background: var(--exito); box-shadow: 0 0 0 4px rgb(27 138 74 / 18%); }
+.barra-guardar {
+  position: sticky; bottom: 12px; z-index: 5; display: flex; justify-content: space-between; align-items: center;
+  gap: 16px; padding: 12px 14px 12px 20px; border-radius: 14px; background: var(--superficie);
+  border: 1px solid var(--borde); box-shadow: 0 10px 24px rgb(16 24 40 / 12%);
+}
+.estado-cambios { color: var(--texto-suave); font-size: 14px; display: inline-flex; align-items: center; gap: 8px; }
+.estado-cambios::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--exito); }
+.barra-guardar.con-cambios { border-color: var(--primario); }
+.barra-guardar.con-cambios .estado-cambios { color: var(--titulo); font-weight: 500; }
+.barra-guardar.con-cambios .estado-cambios::before { background: var(--primario); }
+.selector-tema { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 10px 0 12px; }
+.opcion-tema {
+  display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 16px 10px;
+  border: 1.5px solid var(--borde); border-radius: 12px; background: var(--superficie); color: var(--texto);
+  font: inherit; cursor: pointer; transition: border-color .15s, background-color .15s;
+}
+.opcion-tema svg { width: 24px; height: 24px; color: var(--texto-suave); }
+.opcion-tema:hover { border-color: var(--primario); }
+.opcion-tema.activo { border-color: var(--primario); background: var(--primario-suave); color: var(--titulo); font-weight: 600; }
+.opcion-tema.activo svg { color: var(--primario-texto); }
+@media (max-width: 640px) {
+  .ajuste { flex-direction: column; align-items: stretch; gap: 10px; }
+  .con-unidad { width: 100%; }
+  .selector-tema { grid-template-columns: 1fr; }
+}
+
 /* --- Modal ------------------------------------------------------------- */
 dialog {
   background: var(--superficie); color: var(--texto);

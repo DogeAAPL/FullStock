@@ -7,7 +7,7 @@ from django.views.decorators.http import require_POST
 
 from apps.nucleo.decoradores import solo_autenticado, solo_dueno
 from apps.nucleo.errores import ReglaNegocio
-from apps.nucleo.models import Configuracion
+from apps.nucleo.models import LIMITES, Configuracion
 from apps.nucleo.permisos import CATALOGO, POR_DEFECTO
 from apps.nucleo.servicios import actualizar_configuracion
 from apps.pedidos import correo as correo_proveedores
@@ -177,7 +177,7 @@ def configuracion(request):
     return render(
         request,
         "usuarios/configuracion.html",
-        {"form": form, "temas": Tema.choices, "correo": correo},
+        {"form": form, "temas": Tema.choices, "correo": correo, "limites": LIMITES},
     )
 
 

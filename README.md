@@ -58,7 +58,7 @@ FullStock reemplaza los cuadernos con una página web sencilla que corre en el c
 | 🧮 | **Cierre del día** | Contado, fiado, abonos, gastos y pérdidas. Compara el efectivo esperado con el contado en caja. |
 | 📊 | **Estadísticas** | Ventas por día, productos que más venden y ventas por persona en 7, 30 o 90 días. |
 | 👥 | **Usuarios y permisos** | Cada persona entra con su PIN. El dueño activa o desactiva cada función por colaborador y todo queda registrado a nombre de quien lo hizo. |
-| ⚙️ | **Configuración** | Inactividad, bloqueo por intentos fallidos, ventas sin existencia, límite de deuda, respaldos y el envío de pedidos por correo (al pedir y cuántos días antes de la visita). |
+| ⚙️ | **Configuración** | Inactividad, bloqueo por intentos fallidos, ventas sin existencia, límite de deuda y el envío de pedidos por correo (al pedir y cuántos días antes de la visita), con el estado del servicio de correo. |
 | 🔎 | **Filtros** | En inventario, pedidos, historial y ventas: se actualizan al escribir, resaltan el filtro en uso y muestran etiquetas que se quitan con una ×. |
 | 🌙 | **Modo oscuro** | Cada usuario elige claro, oscuro o igual que el computador. Funciona en pantallas pequeñas: el menú se reduce a íconos. Los avisos aparecen flotando y se cierran solos. |
 
@@ -198,7 +198,7 @@ Al registrar un pedido, el proveedor recibe de inmediato la lista completa de lo
 ## Pruebas y calidad
 
 ```bash
-uv run pytest                              # 284 pruebas
+uv run pytest                              # 287 pruebas
 uv run ruff check . && uv run ruff format --check .
 uv run python manage.py verificar_saldos   # existencias contra movimientos
 ```
@@ -254,7 +254,6 @@ docs/             decisiones y capturas
 - [x] Pedidos por correo a proveedores
 - [x] Filtros en las listas
 - [x] Versión web de demostración
-- [ ] Respaldo automático a USB (versión de la tienda)
 - [ ] Instalador para Windows (versión de la tienda)
 
 ---

@@ -1,49 +1,77 @@
 {% extends "base.html" %}
 {% block titulo %}Configuración{% endblock %}
 {% block contenido %}
-<div class="encabezado"><h1>Configuración</h1></div>
-<form method="post" novalidate>
-  {% csrf_token %}
-  <div class="rejilla-2" style="grid-template-columns: minmax(0, 1fr) minmax(0, 1fr)">
-    <section class="tarjeta">
-      <h2>Sesiones y seguridad</h2>
-      {% include "_errores_form.html" %}
-      {% include "_campo.html" with campo=form.minutos_inactividad %}
-      {% include "_campo.html" with campo=form.intentos_pin %}
-      {% include "_campo.html" with campo=form.minutos_bloqueo %}
-      <p class="ayuda">Los valores tienen límites para que la app no quede insegura por accidente.</p>
-    </section>
-    <section class="tarjeta">
-      <h2>Ventas, fiados y respaldos</h2>
-      <label class="casilla campo">{{ form.vender_sin_existencia }} {{ form.vender_sin_existencia.label }}</label>
-      <p class="ayuda" style="margin-top: -8px; margin-bottom: 16px">{{ form.vender_sin_existencia.help_text }}</p>
-      {% include "_campo.html" with campo=form.limite_deuda %}
-      {% include "_campo.html" with campo=form.horas_respaldo %}
-      {% include "_campo.html" with campo=form.carpeta_usb %}
-    </section>
-    <section class="tarjeta">
-      <h2>Pedidos por correo a proveedores</h2>
-      <label class="casilla campo">{{ form.enviar_al_pedir }} {{ form.enviar_al_pedir.label }}</label>
-      <p class="ayuda" style="margin-top: -8px; margin-bottom: 16px">{{ form.enviar_al_pedir.help_text }}</p>
-      {% include "_campo.html" with campo=form.dias_aviso_proveedor %}
-      <p class="ayuda">
-        {% if correo.configurado %}Servicio de correo: <strong>{{ correo.proveedor|capfirst }}</strong>, enviando desde {{ correo.remitente }}.
-        {% else %}El servicio de correo no está configurado: los pedidos quedan en cola hasta configurarlo.{% endif %}
-        {% if correo.en_cola %}<br>{{ correo.en_cola }} correo{{ correo.en_cola|pluralize }} en cola.{% endif %}
-      </p>
-    </section>
+<div class="encabezado">
+  <div>
+    <h1>Configuración</h1>
+    <p class="subtitulo">Ajustes de la tienda. Solo tú los ves y aplican a todas las personas.</p>
   </div>
-  <div style="margin-top: 20px"><button type="submit" class="boton">Guardar configuración</button></div>
+</div>
+
+<form method="post" novalidate class="panel-ajustes" data-avisar-cambios>
+  {% csrf_token %}
+  {% include "_errores_form.html" %}
+
+  <section class="tarjeta seccion-ajustes">
+    <header>
+      <span class="insignia">{% include "_icono.html" with nombre="candado" %}</span>
+      <div><h2>Sesiones y seguridad</h2><p>Para que nadie venda a nombre de otro si se queda una sesión abierta.</p></div>
+    </header>
+    {% include "usuarios/_ajuste.html" with campo=form.minutos_inactividad unidad="min" rango=limites.minutos_inactividad %}
+    {% include "usuarios/_ajuste.html" with campo=form.intentos_pin unidad="intentos" rango=limites.intentos_pin %}
+    {% include "usuarios/_ajuste.html" with campo=form.minutos_bloqueo unidad="min" rango=limites.minutos_bloqueo %}
+  </section>
+
+  <section class="tarjeta seccion-ajustes">
+    <header>
+      <span class="insignia">{% include "_icono.html" with nombre="billete" %}</span>
+      <div><h2>Ventas y fiados</h2><p>Qué se permite al registrar una venta.</p></div>
+    </header>
+    {% include "usuarios/_ajuste.html" with campo=form.vender_sin_existencia interruptor=True %}
+    {% include "usuarios/_ajuste.html" with campo=form.limite_deuda prefijo="$" %}
+  </section>
+
+  <section class="tarjeta seccion-ajustes">
+    <header>
+      <span class="insignia">{% include "_icono.html" with nombre="correo" %}</span>
+      <div><h2>Pedidos por correo</h2><p>Lo que le llega a los proveedores que tienen correo.</p></div>
+    </header>
+    {% include "usuarios/_ajuste.html" with campo=form.enviar_al_pedir interruptor=True %}
+    {% include "usuarios/_ajuste.html" with campo=form.dias_aviso_proveedor unidad="días" rango=limites.dias_aviso_proveedor %}
+    <div class="estado-servicio{% if correo.configurado %} activo{% endif %}">
+      <span class="punto" aria-hidden="true"></span>
+      <div>
+        {% if correo.configurado %}
+          <strong>Correo conectado con {{ correo.proveedor|capfirst }}</strong>
+          <span>Se envía desde {{ correo.remitente }}</span>
+        {% else %}
+          <strong>Servicio de correo sin configurar</strong>
+          <span>Los pedidos se guardan igual y los correos esperan en cola hasta configurarlo.</span>
+        {% endif %}
+      </div>
+      {% if correo.en_cola %}<span class="etiqueta-estado amarilla">{{ correo.en_cola }} en cola</span>{% endif %}
+    </div>
+  </section>
+
+  <div class="barra-guardar">
+    <span class="estado-cambios" data-sin-cambios="Todo guardado" data-con-cambios="Tienes cambios sin guardar">Todo guardado</span>
+    <button type="submit" class="boton">Guardar cambios</button>
+  </div>
 </form>
 
-<section class="tarjeta" style="margin-top: 24px; max-width: 640px">
-  <h2>Apariencia</h2>
-  <p class="ayuda" style="margin-top: -6px">Solo cambia cómo ves la app tú. Cada persona elige la suya con el botón «Modo oscuro» del menú.</p>
-  <form method="post" action="{% url 'usuarios:tema' %}" class="pildoras">
+<section class="tarjeta seccion-ajustes" style="margin-top: 20px">
+  <header>
+    <span class="insignia">{% include "_icono.html" with nombre="pincel" %}</span>
+    <div><h2>Apariencia</h2><p>Solo cambia cómo ves la app tú; cada persona elige la suya.</p></div>
+  </header>
+  <form method="post" action="{% url 'usuarios:tema' %}" class="selector-tema">
     {% csrf_token %}
     <input type="hidden" name="volver" value="{{ request.get_full_path }}">
     {% for valor, nombre in temas %}
-      <button type="submit" name="tema" value="{{ valor }}" class="chip{% if user.tema == valor %} activo{% endif %}">{{ nombre }}</button>
+      <button type="submit" name="tema" value="{{ valor }}" class="opcion-tema{% if user.tema == valor %} activo{% endif %}"{% if user.tema == valor %} aria-pressed="true"{% endif %}>
+        {% if valor == "claro" %}{% include "_icono.html" with nombre="sol" %}{% elif valor == "oscuro" %}{% include "_icono.html" with nombre="luna" %}{% else %}{% include "_icono.html" with nombre="monitor" %}{% endif %}
+        <span>{{ nombre }}</span>
+      </button>
     {% endfor %}
   </form>
 </section>

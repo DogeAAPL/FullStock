@@ -1,0 +1,15 @@
+{% comment %}Una fila de ajuste: explicación a la izquierda, control a la derecha.
+Variables: campo, unidad (texto tras el número), rango (min, max), interruptor (bool).{% endcomment %}
+<div class="ajuste{% if campo.errors %} con-error{% endif %}">
+  <div class="ajuste-texto">
+    <label for="{{ campo.id_for_label }}">{{ campo.label }}</label>
+    {% if campo.help_text %}<p>{{ campo.help_text }}</p>{% endif %}
+    {% if rango %}<p>Entre {{ rango.0 }} y {{ rango.1 }}.</p>{% endif %}
+    {{ campo.errors }}
+  </div>
+  <div class="ajuste-control">
+    {% if interruptor %}{{ campo }}
+    {% elif prefijo %}<div class="con-unidad prefijo"><span>{{ prefijo }}</span>{{ campo }}</div>
+    {% else %}<div class="con-unidad">{{ campo }}{% if unidad %}<span>{{ unidad }}</span>{% endif %}</div>{% endif %}
+  </div>
+</div>

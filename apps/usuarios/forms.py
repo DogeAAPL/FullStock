@@ -92,8 +92,10 @@ class ConfiguracionForm(forms.ModelForm):
             "minutos_bloqueo",
             "vender_sin_existencia",
             "limite_deuda",
-            "horas_respaldo",
-            "carpeta_usb",
             "enviar_al_pedir",
             "dias_aviso_proveedor",
         ]
+        widgets = {
+            "vender_sin_existencia": forms.CheckboxInput(attrs={"class": "interruptor"}),
+            "enviar_al_pedir": forms.CheckboxInput(attrs={"class": "interruptor"}),
+        }

@@ -18,4 +18,4 @@ de la tienda (Windows 10 u 11). Se usa desde el navegador.
 - El mismo código puede publicarse en un servidor después: la configuración va
   por variables de entorno y los triggers tienen versión para PostgreSQL. Si se
   publica en internet, el PIN de 4 dígitos ya no basta.
-- Los respaldos son responsabilidad de la app (pendiente).
+- El respaldo automático a USB se descartó: no forma parte del alcance del proyecto.
